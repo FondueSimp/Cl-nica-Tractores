@@ -1,0 +1,246 @@
+/* ================================================================== */
+/* ESTILOS ESPECÍFICOS PARA DEUDAS DEL TRACTOR Y CONTRATOS */
+/* ================================================================== */
+
+.info-card-deuda {
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+    padding: 0;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 1px solid rgba(16, 90, 74, 0.1);
+}
+
+.info-header {
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64);
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.info-title-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.info-icon {
+    font-size: 2rem;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 15px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.info-header h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.info-main-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    padding: 30px;
+    background: white;
+}
+
+.info-section {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.info-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--color-principal);
+}
+
+.info-section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-principal);
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--color-principal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-section-title i {
+    font-size: 1.3rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.2s ease;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item:hover {
+    background: rgba(16, 90, 74, 0.03);
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 6px;
+}
+
+.info-label {
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.info-value {
+    color: #212529;
+    font-weight: 500;
+    text-align: right;
+}
+
+.highlight-item {
+    background: rgba(16, 90, 74, 0.05);
+    padding: 15px 10px !important;
+    margin: 10px -10px;
+    border-radius: 8px;
+    border: 2px solid var(--color-principal);
+    border-bottom: 2px solid var(--color-principal) !important;
+}
+
+.monto-total-highlight {
+    font-size: 1.3rem;
+    color: var(--color-principal);
+    font-weight: 700;
+}
+
+.estado-cancelado {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.estado-refinanciado {
+    color: #17a2b8;
+    font-weight: bold;
+}
+
+.estado-pendiente {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.monto-total {
+    text-align: right;
+    font-weight: bold;
+    color: #dc3545;
+}
+
+.monto-pagado {
+    text-align: right;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.saldo-pendiente {
+    text-align: right;
+    font-weight: bold;
+}
+
+.saldo-cero {
+    color: #28a745;
+}
+
+.saldo-deuda {
+    color: #dc3545;
+}
+
+.tfoot-totales {
+    background: linear-gradient(135deg, #e9ecef, #dee2e6);
+    font-weight: bold;
+}
+
+.tfoot-totales td {
+    text-align: right;
+    padding: 15px 10px !important;
+}
+
+.total-monto {
+    text-align: right;
+    color: var(--color-principal);
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: #6c757d;
+    margin-bottom: 20px;
+    display: block;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: #6c757d;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    color: #6c757d;
+    margin-bottom: 25px;
+}
+
+.fila-cancelada {
+    background-color: rgba(212, 237, 218, 0.3) !important;
+}
+
+.fila-vencida {
+    background-color: rgba(248, 215, 218, 0.3) !important;
+}
+
+@media (max-width: 992px) {
+    .info-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .info-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    .info-title-section {
+        flex-direction: column;
+    }
+    .header-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .header-section > div {
+        width: 100%;
+    }
+}

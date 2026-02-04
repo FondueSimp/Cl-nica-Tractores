@@ -1,0 +1,822 @@
+/* Fila de deuda pendiente en rojo suave */
+.fila-pendiente {
+    background: #ffb3b3 !important;
+    color: #a80000 !important;
+    font-weight: bold;
+}
+/* ================================================================== */
+/* 🚜 GESTIÓN DE TRACTORES - DISEÑO MODERNO Y PROFESIONAL */
+/* ================================================================== */
+
+/* ------------------------------------------------------------------ */
+/* VARIABLES DE COLOR CORPORATIVO */
+/* ------------------------------------------------------------------ */
+:root {
+    --color-principal: #105a4a; /* Verde oscuro corporativo */
+    --color-secundario: #6c757d; /* Gris para botones secundarios */
+    --color-terciario: #28a745; /* Verde para exportar */
+    --color-danger: #dc3545; /* Rojo para eliminar */
+    --color-warning: #ffc107; /* Amarillo para advertencias */
+    --color-info: #17a2b8; /* Azul para información */
+    --color-fondo: #f8f9fa; /* Fondo suave */
+    --color-texto: #212529; /* Texto principal */
+    --color-texto-muted: #6c757d; /* Texto secundario */
+    --border-radius: 12px;
+    --sombra-suave: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --sombra-hover: 0 8px 25px rgba(0, 0, 0, 0.12);
+    --transicion: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* LAYOUT PRINCIPAL */
+/* ------------------------------------------------------------------ */
+.tractor-dashboard {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 30px;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* CONTENEDOR UNIFICADO HEADER + BÚSQUEDA */
+/* ------------------------------------------------------------------ */
+.header-and-search-section {
+    background: linear-gradient(135deg, white, #fdfdfd);
+    border-radius: var(--border-radius);
+    box-shadow: var(--sombra-suave);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+}
+
+.header-and-search-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-principal), #1a7a64, var(--color-principal));
+}
+
+/* ------------------------------------------------------------------ */
+/* HEADER SECTION DENTRO DEL CONTENEDOR */
+/* ------------------------------------------------------------------ */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 25px 15px 25px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* ------------------------------------------------------------------ */
+/* SECCIÓN DE BÚSQUEDA DENTRO DEL CONTENEDOR */
+/* ------------------------------------------------------------------ */
+.search-and-filter-section {
+    padding: 20px 25px 25px 25px;
+    background: none;
+    box-shadow: none;
+    margin-bottom: 0;
+    border-radius: 0;
+}
+
+.search-and-filter-section::before {
+    display: none;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--color-principal);
+    margin: 0;
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+}
+
+.page-title::after {
+    content: '🚜';
+    position: absolute;
+    right: -50px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    opacity: 0.6;
+}
+
+.search-bar {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.search-bar i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-texto-muted);
+    font-size: 1.1rem;
+    z-index: 2;
+}
+
+#search-input {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    border: 2px solid rgba(16, 90, 74, 0.15);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    background: rgba(248, 249, 250, 0.5);
+    transition: var(--transicion);
+    box-sizing: border-box;
+}
+
+#search-input:focus {
+    outline: none;
+    border-color: var(--color-principal);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(16, 90, 74, 0.1);
+}
+
+#search-input::placeholder {
+    color: var(--color-texto-muted);
+    font-style: italic;
+}
+
+.filter-controls {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* BOTONES MEJORADOS */
+/* ------------------------------------------------------------------ */
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--transicion);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: var(--transicion);
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0c483a, var(--color-principal));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 90, 74, 0.3);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--color-secundario), #5a6268);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #5a6268, var(--color-secundario));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+}
+
+.btn-tertiary {
+    background: linear-gradient(135deg, var(--color-terciario), #218838);
+    color: white;
+}
+
+.btn-tertiary:hover {
+    background: linear-gradient(135deg, #218838, var(--color-terciario));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* CONTENEDOR PRINCIPAL DE TABLA */
+/* ------------------------------------------------------------------ */
+.main-content {
+    background: linear-gradient(135deg, white, #fdfdfd);
+    border-radius: var(--border-radius);
+    box-shadow: var(--sombra-suave);
+    overflow: hidden;
+    position: relative;
+}
+
+.main-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-principal), #1a7a64, var(--color-principal));
+}
+
+.content-container {
+    padding: 0;
+}
+
+.table-container {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    background: white;
+}
+
+.table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: var(--color-principal);
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #0c483a;
+}
+
+/* ------------------------------------------------------------------ */
+/* TABLA MODERNA Y RESPONSIVE */
+/* ------------------------------------------------------------------ */
+.tractor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    background: white;
+    position: relative;
+    table-layout: auto;
+}
+
+/* Primera columna (Acciones) con ancho fijo */
+.tractor-table th:first-child,
+.tractor-table td:first-child {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+    text-align: center;
+    position: sticky;
+    left: 0;
+    background: #f8f9fa !important;
+    z-index: 5;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tractor-table thead th:first-child {
+    background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+    color: white;
+    border-right: 1px solid rgba(0, 0, 0, 0.2);
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+}
+
+.tractor-table thead {
+    background: linear-gradient(135deg, var(--color-secundario), #5a6268);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tractor-table thead th {
+    padding: 12px 8px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 3px solid var(--color-principal);
+    position: relative;
+    white-space: nowrap;
+}
+
+.tractor-table thead th:first-child {
+    background: linear-gradient(135deg, var(--color-secundario), #5a6268);
+}
+
+.tractor-table tbody tr {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transicion);
+}
+
+
+.tractor-table tbody tr:hover {
+    background: linear-gradient(135deg, rgba(16, 90, 74, 0.03), rgba(16, 90, 74, 0.01));
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.15);
+    z-index: 1;
+}
+
+/* Mantener el rojo en hover para fila pendiente */
+.tractor-table tbody tr.fila-pendiente:hover {
+    background: #ffb3b3 !important;
+    color: #a80000 !important;
+}
+
+.tractor-table tbody tr:nth-child(even) {
+    background: rgba(248, 249, 250, 0.5);
+}
+
+.tractor-table td {
+    padding: 10px 8px;
+    vertical-align: middle;
+    border: none;
+    color: var(--color-texto);
+    white-space: nowrap;
+    font-size: 0.85rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* ESTADOS ESPECIALES SIMPLIFICADOS */
+/* ------------------------------------------------------------------ */
+.tractor-table tbody tr:hover {
+    background: rgba(16, 90, 74, 0.05) !important;
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.15) !important;
+}
+
+/* Primera columna siempre fija y centrada */
+.tractor-table td:first-child,
+.actions-column {
+    position: sticky;
+    left: 0;
+    background: #f8f9fa !important;
+    z-index: 2;
+}
+
+.tractor-table tbody tr:hover td:first-child,
+.tractor-table tbody tr:hover .actions-column {
+    background: #e9ecef !important;
+}
+
+/* Scroll horizontal suave */
+@media (max-width: 1400px) {
+    .tractor-table {
+        min-width: 1200px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* BOTONES DE ACCIÓN EN LA TABLA */
+/* ------------------------------------------------------------------ */
+.actions-column {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    padding: 8px 4px !important;
+    text-align: center;
+    overflow: visible;
+    position: sticky;
+    left: 0;
+    background: #f8f9fa !important;
+    z-index: 2;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+    width: 100%;
+    height: 100%;
+}
+
+.btn-action {
+    padding: 4px 6px !important;
+    font-size: 0.7rem !important;
+    border-radius: 4px;
+    min-width: 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    white-space: nowrap;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.btn-action i {
+    font-size: 0.75rem !important;
+    line-height: 1;
+}
+
+.btn-action.btn-sm {
+    padding: 4px 6px !important;
+    min-width: 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.7rem !important;
+    box-sizing: border-box;
+}
+
+.btn-action.btn-sm i {
+    font-size: 0.75rem !important;
+}
+
+/* Hover states para botones de acción */
+.btn-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Colores adicionales para botones de acción */
+.btn-action.btn-success {
+    background: linear-gradient(135deg, #28a745, #218838);
+    color: white;
+    border-color: #28a745;
+}
+
+.btn-action.btn-success:hover {
+    background: linear-gradient(135deg, #218838, #1e7e34);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-action.btn-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    border-color: #17a2b8;
+}
+
+.btn-action.btn-info:hover {
+    background: linear-gradient(135deg, #138496, #117a8b);
+    box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
+}
+
+.btn-action.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-color: #dc3545;
+}
+
+.btn-action.btn-danger:hover {
+    background: linear-gradient(135deg, #c82333, #bd2130);
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+}
+
+.btn-action.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: #212529;
+    border-color: #ffc107;
+}
+
+.btn-action.btn-warning:hover {
+    background: linear-gradient(135deg, #e0a800, #d39e00);
+    box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+}
+
+/* Remover estilos obsoletos */
+
+/* ------------------------------------------------------------------ */
+/* ESTILOS PARA DEUDAS - ESTADOS Y MONTOS */
+/* ------------------------------------------------------------------ */
+/* Filas con colores de fondo según estado */
+.fila-cancelada {
+    background-color: #d4edda !important;
+}
+
+.fila-vencida {
+    background-color: #f8d7da !important;
+}
+
+/* Mantener colores de fondo en hover */
+.tractor-table tbody tr.fila-cancelada:hover {
+    background-color: #c3e6cb !important;
+}
+
+.tractor-table tbody tr.fila-vencida:hover {
+    background-color: #f5c6cb !important;
+}
+
+/* Desactivar el hover gris para filas con estado */
+.tractor-table tbody tr.fila-cancelada:hover,
+.tractor-table tbody tr.fila-vencida:hover {
+    background: none;
+}
+
+/* Estados de deuda - mantienen color en hover */
+.estado-cancelado {
+    color: #28a745 !important;
+    font-weight: bold;
+}
+
+.estado-refinanciado {
+    color: #17a2b8 !important;
+    font-weight: bold;
+}
+
+.estado-pendiente {
+    color: #dc3545 !important;
+    font-weight: bold;
+}
+
+/* Montos y saldos */
+.monto-total {
+    text-align: right;
+    font-weight: bold;
+}
+
+.monto-pagado {
+    text-align: right;
+    font-weight: bold;
+    color: #28a745 !important;
+}
+
+.saldo-pendiente {
+    text-align: right;
+    font-weight: bold;
+}
+
+.saldo-cero {
+    color: #28a745 !important;
+}
+
+.saldo-deuda {
+    color: #dc3545 !important;
+}
+
+/* Mantener colores en hover de la fila */
+.tractor-table tbody tr:hover .estado-cancelado {
+    color: #28a745 !important;
+}
+
+.tractor-table tbody tr:hover .estado-refinanciado {
+    color: #17a2b8 !important;
+}
+
+.tractor-table tbody tr:hover .estado-pendiente {
+    color: #dc3545 !important;
+}
+
+.tractor-table tbody tr:hover .monto-pagado {
+    color: #28a745 !important;
+}
+
+.tractor-table tbody tr:hover .saldo-cero {
+    color: #28a745 !important;
+}
+
+.tractor-table tbody tr:hover .saldo-deuda {
+    color: #dc3545 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* PAGINACIÓN MODERNA */
+/* ------------------------------------------------------------------ */
+.pagination {
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.pagination .btn {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    min-width: 44px;
+    height: 44px;
+}
+
+.pagination .btn.active {
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.3);
+}
+
+.pagination span {
+    padding: 0 12px;
+    color: var(--color-texto-muted);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* ANIMACIONES Y EFECTOS */
+/* ------------------------------------------------------------------ */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tractor-dashboard > * {
+    opacity: 0;
+    animation: slideInUp 0.6s ease-out forwards;
+}
+
+.header-and-search-section { animation-delay: 0.1s; }
+.content-container { animation-delay: 0.1s; }
+.main-content { animation-delay: 0.1s; }
+
+/* ------------------------------------------------------------------ */
+/* ESTADOS ESPECIALES */
+/* ------------------------------------------------------------------ */
+.tractor-table td:last-child {
+    border-right: 3px solid transparent;
+    transition: var(--transicion);
+}
+
+.tractor-table tbody tr:hover td:last-child {
+    border-right-color: var(--color-principal);
+}
+
+/* Evitar que la columna de acciones se vea afectada por el hover */
+.actions-column {
+    border-left: none !important;
+    border-right: none !important;
+}
+
+/* Asegurar que los botones de acción mantengan su posición */
+.actions-column .action-buttons {
+    position: relative;
+    z-index: 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* RESPONSIVE DESIGN */
+/* ------------------------------------------------------------------ */
+@media (max-width: 1200px) {
+    .tractor-dashboard {
+        padding: 20px;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .tractor-table {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-section {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .page-title {
+        font-size: 1.8rem;
+    }
+    
+    .page-title::after {
+        position: static;
+        margin-left: 15px;
+    }
+    
+    .filter-controls {
+        justify-content: center;
+    }
+    
+    .tractor-table {
+        font-size: 0.85rem;
+    }
+    
+    .tractor-table thead th {
+        padding: 12px 8px;
+        font-size: 0.8rem;
+    }
+    
+    .tractor-table td {
+        padding: 10px 8px;
+    }
+    
+    .pagination {
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .tractor-dashboard {
+        padding: 15px;
+    }
+    
+    .btn {
+        padding: 10px 15px;
+        font-size: 0.85rem;
+    }
+    
+    .tractor-table .btn {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+        min-width: 32px;
+        height: 32px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* MEJORAS DE ACCESIBILIDAD */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.btn:focus {
+    outline: 2px solid var(--color-principal);
+    outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* EFECTOS ESPECIALES ADICIONALES */
+/* ------------------------------------------------------------------ */
+.search-bar:focus-within i {
+    color: var(--color-principal);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.tractor-table tbody tr {
+    cursor: pointer;
+}
+
+.tractor-table tbody tr:active {
+    transform: translateX(3px) scale(0.995);
+}
+
+/* ------------------------------------------------------------------ */
+/* WRAPPER PARA ALINEAR SEARCH BAR Y BOTONES */
+/* ------------------------------------------------------------------ */
+.search-controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.search-controls-wrapper form {
+    flex: 1;
+    margin: 0;
+}
+
+.search-bar {
+    margin-bottom: 0 !important;
+}
+
+.filter-controls {
+    flex-shrink: 0;
+}

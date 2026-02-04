@@ -1,0 +1,382 @@
+/* ================================================= */
+/* FORMULARIO MODERNO DE USUARIO                     */
+/* ================================================= */
+
+.user-form-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header del formulario */
+.form-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #105a4a;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.header-icon {
+    font-size: 2.5em;
+    color: #105a4a;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.page-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #105a4a;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.page-subtitle {
+    font-size: 1em;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Formulario principal */
+.user-form-modern {
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Card del formulario */
+.form-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(16, 90, 74, 0.08);
+    padding: 35px;
+    margin-bottom: 25px;
+    transition: box-shadow 0.3s ease;
+    border: 1px solid #e8f5e9;
+}
+
+.form-card:hover {
+    box-shadow: 0 8px 30px rgba(16, 90, 74, 0.12);
+}
+
+/* Header de la card */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e8f5e9;
+}
+
+.card-header i {
+    font-size: 1.5em;
+    color: #105a4a;
+}
+
+.card-title {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+/* Grid de campos del formulario */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+}
+
+/* Campo individual */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Etiqueta del campo */
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.95em;
+    letter-spacing: 0.3px;
+}
+
+.field-label i {
+    color: #105a4a;
+    font-size: 1em;
+}
+
+/* Input de texto y contraseña */
+.field-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1em;
+    color: #2c3e50;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.field-input:focus {
+    outline: none;
+    border-color: #105a4a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+}
+
+.field-input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+/* Select personalizado */
+.field-select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1em;
+    color: #2c3e50;
+    background-color: #fafafa;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23105a4a' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 45px;
+}
+
+.field-select:focus {
+    outline: none;
+    border-color: #105a4a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+}
+
+.field-select option {
+    padding: 10px;
+    background-color: #ffffff;
+    color: #2c3e50;
+}
+
+/* Acciones del formulario */
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Botón de guardar */
+.btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #105a4a 0%, #0d4a3c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.3);
+    text-decoration: none;
+}
+
+.btn-save:hover {
+    background: linear-gradient(135deg, #0d4a3c 0%, #0a3a2f 100%);
+    box-shadow: 0 6px 20px rgba(16, 90, 74, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-save:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(16, 90, 74, 0.3);
+}
+
+.btn-save i {
+    font-size: 1.1em;
+}
+
+/* Botón de cancelar */
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background-color: #ffffff;
+    color: #105a4a;
+    border: 2px solid #105a4a;
+    border-radius: 12px;
+    font-size: 1.05em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    background-color: #105a4a;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-cancel:active {
+    transform: translateY(0);
+}
+
+.btn-cancel i {
+    font-size: 1.1em;
+}
+
+/* ================================================= */
+/* RESPONSIVE DESIGN                                 */
+/* ================================================= */
+
+@media (max-width: 768px) {
+    .user-form-container {
+        padding: 0 15px;
+        margin: 20px auto;
+    }
+    
+    .page-title {
+        font-size: 1.8em;
+    }
+    
+    .header-icon {
+        font-size: 2em;
+    }
+    
+    .form-card {
+        padding: 25px 20px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-save,
+    .btn-cancel {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-content {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .page-title {
+        font-size: 1.5em;
+    }
+    
+    .page-subtitle {
+        font-size: 0.9em;
+    }
+    
+    .card-title {
+        font-size: 1.2em;
+    }
+}
+
+/* ================================================= */
+/* ANIMACIONES Y EFECTOS ADICIONALES                 */
+/* ================================================= */
+
+/* Efecto de focus en inputs */
+.field-input:focus,
+.field-select:focus {
+    animation: focusPulse 0.3s ease-out;
+}
+
+@keyframes focusPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 90, 74, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    }
+}
+
+/* Estados de validación */
+.field-input:invalid:not(:placeholder-shown) {
+    border-color: #e74c3c;
+}
+
+.field-input:valid:not(:placeholder-shown) {
+    border-color: #27ae60;
+}
+
+/* Loader para el botón de submit */
+.btn-save.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-save.loading::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ffffff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

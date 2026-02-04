@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleFormDeuda.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="form-container">
+    <h1 class="form-title">
+        {% if deuda %}
+            <i class="fas fa-edit"></i> Editar Deuda
+        {% else %}
+            <i class="fas fa-plus-circle"></i> Registrar Nuevas Deudas
+        {% endif %}
+    </h1>
+
+    <form method="POST" action="{{ url_for('deuda.nueva_deuda') if not deuda else url_for('deuda.editar_deuda', id=deuda.id) }}" id="deudaForm">
+        
+        <!-- Selección de Contrato -->
+        <div class="form-group">
+            <label for="contrato_id">
+                Contrato <span class="required"></span>
+            </label>
+            <select name="contrato_id" id="contrato_id" required {% if contrato_seleccionado or deuda %}disabled{% endif %}>
+                <option value="">-- Seleccione un Contrato --</option>
+                {% for c in contratos %}
+                    <option value="{{ c.id }}" {% if (contrato_seleccionado and c.id == contrato_seleccionado.id) or (deuda and deuda.contrato_id == c.id) %}selected{% endif %}>
+                        #{{ c.id }} - {{ c.propietario.nombre }} ({{ c.fecha_creacion.strftime('%d/%m/%Y') if c.fecha_creacion else '' }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if contrato_seleccionado %}
+                <input type="hidden" name="contrato_id" value="{{ contrato_seleccionado.id }}">
+            {% endif %}
+        </div>
+
+        <!-- Contenedor de Deudas Múltiples -->
+        {% if not deuda %}
+        <div id="deudas-container">
+            <div class="deuda-item" data-deuda-index="0">
+                <div class="deuda-header">
+                    <h3>Deuda 1</h3>
+                </div>
+                
+                <!-- Tractor por Deuda (opcional) -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tractor_id_0">
+                            Maquinaria (opcional)
+                        </label>
+                        <select name="deudas[0][tractor_id]" id="tractor_id_0">
+                            <option value="">-- Seleccione una Maquinaria (si aplica) --</option>
+                            {% if tractores %}
+                                {% for tractor in tractores %}
+                                    <option value="{{ tractor.id }}" {% if tractor_seleccionado and tractor.id == tractor_seleccionado.id %}selected{% endif %}>
+                                        {{ tractor.serie }} - {{ tractor.marca }} {{ tractor.modelo }}
+                                    </option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tipo de Deuda y Moneda -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipo_0">
+                            Tipo de Deuda <span class="required"></span>
+                        </label>
+                        <select name="deudas[0][tipo]" id="tipo_0" required>
+                            <option value="">-- Seleccione Tipo --</option>
+                            <option value="Capital Inicial">Capital Inicial</option>
+                            <option value="Letra Extraordinaria">Letra Extraordinaria</option>
+                            <option value="Letra">Letra</option>
+                            <option value="Letra Refinanciada(Intereses)">Letra Refinanciada(Intereses)</option>
+                            <option value="Mora">Mora</option>
+                            <option value="Penalidades">Penalidades</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado_deuda_0">
+                            Estado <span class="required"></span>
+                        </label>
+                        <select name="deudas[0][estado_deuda]" id="estado_deuda_0" required>
+                            <option value="Pendiente" selected>Pendiente</option>
+                            <option value="Refinanciado">Refinanciado</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Número e Interés (condicionales por tipo) -->
+                <div class="form-row">
+                    <div class="form-group" id="grupo_numero_0" style="display:none;">
+                        <label for="numero_0">
+                            Número
+                        </label>
+                        <input type="text" name="deudas[0][numero]" id="numero_0" placeholder="Ej: 1 o A-01">
+                    </div>
+
+                    <div class="form-group" id="grupo_interes_0" style="display:none;">
+                        <label for="interes_0">
+                            Interés (Referencia)
+                        </label>
+                        <input type="number" step="0.01" min="0" name="deudas[0][interes]" id="interes_0" placeholder="Ej: 150.00">
+                    </div>
+
+                    <div class="form-group" id="grupo_letra_refinanciar_0" style="display:none;">
+                        <label for="letra_a_refinanciar_0">
+                            Pendientes a Refinanciar
+                        </label>
+                        <div id="letra_a_refinanciar_0_list" class="refinanciar-list"></div>
+                    </div>
+                </div>
+
+                <!-- Moneda y Monto -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="moneda_0">
+                            Moneda <span class="required"></span>
+                        </label>
+                        <select name="deudas[0][moneda]" id="moneda_0" required>
+                            <option value="">-- Seleccione Moneda --</option>
+                            <option value="PEN" selected>PEN (Soles)</option>
+                            <option value="USD">USD (Dólares)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="monto_0">
+                            Monto <span class="required"></span>
+                        </label>
+                        <input type="number" 
+                               name="deudas[0][monto]" 
+                               id="monto_0" 
+                               step="0.01" 
+                               min="0" 
+                               placeholder="Ej: 5000.00"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Fecha de Vencimiento -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha_vencimiento_0">
+                            Fecha de Vencimiento <span class="required"></span>
+                        </label>
+                        <input type="date" 
+                               name="deudas[0][fecha_vencimiento]" 
+                               id="fecha_vencimiento_0"
+                               required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón para agregar más deudas -->
+        <div class="form-actions" style="margin-bottom: 20px;">
+            <button type="button" class="btn btn-secondary" id="agregar-deuda">
+                <i class="fas fa-plus"></i> Agregar otra deuda
+            </button>
+        </div>
+        {% else %}
+        <!-- Modo Edición: Formulario Simple -->
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tractor_id">Maquinaria (opcional)</label>
+                <select name="tractor_id" id="tractor_id">
+                    <option value="">-- Seleccione una Maquinaria (si aplica) --</option>
+                    {% if tractores %}
+                        {% for tractor in tractores %}
+                            <option value="{{ tractor.id }}" {% if deuda and deuda.tractor_id == tractor.id %}selected{% endif %}>
+                                {{ tractor.serie }} - {{ tractor.marca }} {{ tractor.modelo }}
+                            </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tipo">
+                    Tipo de Deuda <span class="required"></span>
+                </label>
+                <select name="tipo" id="tipo" required>
+                    <option value="">-- Seleccione Tipo --</option>
+                    <option value="Capital Inicial" {% if deuda and deuda.tipo == 'Capital Inicial' %}selected{% endif %}>Capital Inicial</option>
+                    <option value="Cuota Extraordinaria" {% if deuda and deuda.tipo == 'Cuota Extraordinaria' %}selected{% endif %}>Cuota Extraordinaria</option>
+                    <option value="Letra" {% if deuda and deuda.tipo == 'Letra' %}selected{% endif %}>Letra</option>
+                    <option value="Letra Refinanciada(Intereses)" {% if deuda and deuda.tipo == 'Letra Refinanciada(Intereses)' %}selected{% endif %}>Letra Refinanciada(Intereses)</option>
+                    <option value="Mora" {% if deuda and deuda.tipo == 'Mora' %}selected{% endif %}>Mora</option>
+                    <option value="Penalidades" {% if deuda and deuda.tipo == 'Penalidades' %}selected{% endif %}>Penalidades</option>
+                    <option value="Otro" {% if deuda and deuda.tipo == 'Otro' %}selected{% endif %}>Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="estado_deuda">
+                    Estado <span class="required"></span>
+                </label>
+                <select name="estado_deuda" id="estado_deuda" required>
+                    <option value="Pendiente" {% if deuda and deuda.estado_deuda == 'Pendiente' %}selected{% elif not deuda %}selected{% endif %}>Pendiente</option>
+                    <option value="Refinanciado" {% if deuda and deuda.estado_deuda == 'Refinanciado' %}selected{% endif %}>Refinanciado</option>
+                    <option value="Cancelado" {% if deuda and deuda.estado_deuda == 'Cancelado' %}selected{% endif %}>Cancelado</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Número, Interés y Letra a Refinanciar (condicionales por tipo) -->
+        <div class="form-row">
+            <div class="form-group" id="grupo_numero_edit" style="display:none;">
+                <label for="numero">Número</label>
+                <input type="text" name="numero" id="numero" placeholder="Ej: 1 o A-01" value="{{ deuda.numero if deuda and deuda.numero is not none else '' }}">
+            </div>
+            <div class="form-group" id="grupo_interes_edit" style="display:none;">
+                <label for="interes">Interés (Referencia)</label>
+                <input type="number" step="0.01" min="0" name="interes" id="interes" placeholder="Ej: 150.00" value="{{ '%.2f'|format(deuda.interes|float) if deuda and deuda.interes is not none else '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" id="grupo_letra_refinanciar_edit" style="display:none;">
+                <label for="letra_a_refinanciar">Pendientes a Refinanciar</label>
+                {% set selected_refs = letra_a_refinanciar_normalizada if letra_a_refinanciar_normalizada else [] %}
+                <div id="letra_a_refinanciar_edit_list" class="refinanciar-list">
+                    {% for ref in letras_pendientes %}
+                        {% set ref_value = 'DEUDA-' ~ ref.id ~ '(' ~ ('%.2f'|format(ref.monto|float)) ~ ')' %}
+                        <label class="refinanciar-item">
+                            <input type="checkbox"
+                                   name="letra_a_refinanciar"
+                                   value="{{ ref_value }}"
+                                   {% if selected_refs and (ref_value in selected_refs) %}checked{% endif %}>
+                            <span>#{{ ref.id }} - {{ ref.tipo }}{% if ref.numero %} {{ ref.numero }}{% endif %} ({{ '%.2f'|format(ref.monto|float) }} {{ ref.moneda }}) - {{ ref.estado_deuda }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="moneda">
+                    Moneda <span class="required"></span>
+                </label>
+                <select name="moneda" id="moneda" required>
+                    <option value="">-- Seleccione Moneda --</option>
+                    <option value="PEN" {% if deuda and deuda.moneda == 'PEN' %}selected{% elif not deuda %}selected{% endif %}>PEN (Soles)</option>
+                    <option value="USD" {% if deuda and deuda.moneda == 'USD' %}selected{% endif %}>USD (Dólares)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="monto">
+                    Monto <span class="required"></span>
+                </label>
+                <input type="number" 
+                       name="monto" 
+                       id="monto" 
+                       step="0.01" 
+                       min="0" 
+                       placeholder="Ej: 5000.00"
+                       value="{{ '%.2f'|format(deuda.monto|float) if deuda and deuda.monto else '' }}"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fecha_vencimiento">
+                    Fecha de Vencimiento <span class="required"></span>
+                </label>
+                <input type="date" 
+                       name="fecha_vencimiento" 
+                       id="fecha_vencimiento"
+                       value="{{ deuda.fecha_vencimiento.strftime('%Y-%m-%d') if deuda and deuda.fecha_vencimiento else '' }}"
+                       required>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Botones de Acción -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> 
+                {% if deuda %}Actualizar Deuda{% else %}Registrar Deudas{% endif %}
+            </button>
+            {# Redirigir a detalle del contrato si hay contrato seleccionado o deuda asociada #}
+            {% if deuda %}
+                <a href="{{ url_for('deuda.lista_deudas') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Regresar
+                </a>
+            {% else %}
+                {% set contrato_id = contrato_seleccionado.id if contrato_seleccionado else (deuda.contrato_id if deuda else None) %}
+                <a href="{{ url_for('contratos.ver_contrato', contrato_id=contrato_id) if contrato_id else (next_url if next_url else url_for('deuda.lista_deudas')) }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='JS/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='JS/scriptDeudas.js') }}"></script>
+{% endblock %}

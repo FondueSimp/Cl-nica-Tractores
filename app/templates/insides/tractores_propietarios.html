@@ -1,0 +1,223 @@
+
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/tractores_inline.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleInsidesShared.css') }}">
+{% endblock %}
+
+{% block content %}
+{%- set next_url = request.args.get('next') -%}
+<div class="historial-container">
+    <div class="page-header">
+        <h1><i class="fas fa-id-card"></i> Gestión de Propietarios</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('propietarios.nuevo_propietario') }}" class="btn btn-primary">Nuevo Propietario</a>
+            <a href="{{ url_for('propietarios.exportar_propietarios_excel', q=search_query) }}" class="btn btn-tertiary">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </a>
+        </div>
+    </div>
+
+    <div class="servicios-section">
+        <div class="servicios-header" style="display: flex; align-items: center; gap: 16px;">
+            <i class="fas fa-users"></i>
+            <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 12px; font-weight: 900; color: #105a4a; letter-spacing: 0.5px;">
+                Listado de Propietarios
+                <span style="background: #105a4a; color: #fff; padding: 6px 18px; border-radius: 16px; font-size: 1em; font-weight: 700; margin-left: 8px;">
+                    {{ propietarios.total }} registro{{ propietarios.total != 1 and 's' or '' }}
+                </span>
+            </h3>
+        </div>
+        <div class="search-section" style="margin-bottom: 18px;">
+            <div class="search-wrapper">
+                <div class="search-form-container">
+                    <form id="search-form" method="GET" action="{{ url_for('propietarios.lista_propietarios') }}">
+                        <div class="search-input-group">
+                            <input type="text" id="search-input" name="q" 
+                                    placeholder="Buscar por DNI/RUC, nombre o contacto..."
+                                    value="{{ request.args.get('q', '') }}">
+                            {% if next_url %}
+                                <input type="hidden" name="next" value="{{ next_url }}">
+                            {% endif %}
+                            <button type="submit" class="btn-search">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                            <a href="{{ url_for('propietarios.lista_propietarios', next=next_url) if next_url else url_for('propietarios.lista_propietarios') }}" class="btn-clear">
+                                <i class="fas fa-times"></i> Limpiar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <div class="content-container">
+            <div class="table-container">
+                <table class="historial-table" id="dataTable" style="table-layout: auto;">
+                    <style>
+                        .historial-table td { white-space: nowrap; }
+                    </style>
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>DNI/RUC</th>
+                            <th>Nombre</th>
+                            <th>Contacto</th>
+                            <th>Nombre Contacto</th>
+                            <th>Correo</th>
+                            <th>Departamento</th>
+                            <th>Provincia</th>
+                            <th>Distrito</th>
+                            <th>Dirección</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for propietario in propietarios.items %}
+                        <tr data-id="{{ propietario.id }}">
+                            <td class="text-center">
+                                <div class="action-buttons" style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%;">
+                                    <a href="{{ url_for('propietarios.ver_tractores_propietario', dni_ruc=propietario.dni_ruc, next=(next_url if next_url else request.url)) if propietario.dni_ruc else url_for('propietarios.ver_tractores_propietario_id', propietario_id=propietario.id, next=(next_url if next_url else request.url)) }}" 
+                                       class="btn-edit-tractor" title="Ver Tractores Asignados"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-tractor"></i>
+                                    </a>
+                                    <a href="{{ url_for('propietarios.nueva_interfaz_contrato', dni_ruc=propietario.dni_ruc, next=(next_url if next_url else request.url)) if propietario.dni_ruc else url_for('propietarios.nueva_interfaz_contrato_id', propietario_id=propietario.id, next=(next_url if next_url else request.url)) }}"
+                                       class="btn-edit-tractor" title="Nuevo Contrato"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-file-contract"></i>
+                                    </a>
+                                    <a href="{{ url_for('propietarios.editar_propietario', id=propietario.id, next=(next_url if next_url else request.url)) }}" 
+                                       class="btn-edit-tractor" title="Editar Propietario"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <form action="{{ url_for('propietarios.eliminar_propietario', id=propietario.id) }}" 
+                                        method="POST" 
+                                        class="propietario-delete-form"
+                                        data-propietario-nombre="{{ propietario.nombre }}"
+                                        style="display:inline;">
+                                        <button type="submit" class="btn-edit-tractor" title="Eliminar Propietario"
+                                                style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0; background:#dc3545; color:#fff;">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>{{ propietario.dni_ruc }}</td>
+                            <td>{{ propietario.nombre }}</td>
+                            <td>{{ propietario.contacto }}</td>
+                            <td>{{ propietario.nombre_contacto }}</td>
+                            <td>{{ propietario.email }}</td>
+                            <td>{{ propietario.departamento }}</td>
+                            <td>{{ propietario.provincia }}</td>
+                            <td>{{ propietario.distrito }}</td>
+                            <td>{{ propietario.direccion }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                {% if propietarios.has_prev %}
+                    <a href="{{ url_for('propietarios.lista_propietarios', page=propietarios.prev_num, q=search_query, next=next_url) if next_url else url_for('propietarios.lista_propietarios', page=propietarios.prev_num, q=search_query) }}" class="btn btn-secondary"><i class="fas fa-chevron-left"></i> Anterior</a>
+                {% endif %}
+                
+                {% for page_num in propietarios.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if propietarios.page == page_num %}
+                            <a class="btn btn-primary active" href="{{ url_for('propietarios.lista_propietarios', page=page_num, q=search_query, next=next_url) if next_url else url_for('propietarios.lista_propietarios', page=page_num, q=search_query) }}">{{ page_num }}</a>
+                        {% else %}
+                            <a class="btn btn-secondary" href="{{ url_for('propietarios.lista_propietarios', page=page_num, q=search_query, next=next_url) if next_url else url_for('propietarios.lista_propietarios', page=page_num, q=search_query) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if propietarios.has_next %}
+                    <a href="{{ url_for('propietarios.lista_propietarios', page=propietarios.next_num, q=search_query, next=next_url) if next_url else url_for('propietarios.lista_propietarios', page=propietarios.next_num, q=search_query) }}" class="btn btn-secondary">Siguiente <i class="fas fa-chevron-right"></i></a>
+                {% endif %}
+            </div>
+
+        </div>
+        </div>
+</div>
+
+<div id="delete-confirm-modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+        <span class="close-button" aria-label="Cerrar">&times;</span>
+        <h2 class="modal-title">Confirmar eliminación</h2>
+        <p class="modal-message" data-delete-message>
+            ¿Seguro que deseas eliminar este propietario?
+        </p>
+        <div class="button-container">
+            <button type="button" class="modal-button-link" data-confirm-delete>Eliminar</button>
+            <button type="button" class="modal-button" data-cancel-delete>Cancelar</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+<script>
+(function() {
+    var modal = document.getElementById('delete-confirm-modal');
+    if (!modal) return;
+
+    var messageEl = modal.querySelector('[data-delete-message]');
+    var confirmBtn = modal.querySelector('[data-confirm-delete]');
+    var cancelBtn = modal.querySelector('[data-cancel-delete]');
+    var closeBtn = modal.querySelector('.close-button');
+    var pendingForm = null;
+
+    function showModal(form) {
+        pendingForm = form;
+        var nombre = form.getAttribute('data-propietario-nombre') || 'este propietario';
+        if (messageEl) {
+            messageEl.textContent = '¿Seguro que deseas eliminar a "' + nombre + '"? Esta acción no se puede deshacer.';
+        }
+        modal.classList.add('show');
+        modal.style.display = 'flex';
+    }
+
+    function hideModal() {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        pendingForm = null;
+    }
+
+    confirmBtn.addEventListener('click', function() {
+        if (pendingForm) pendingForm.submit();
+        hideModal();
+    });
+
+    function cancelHandler() {
+        hideModal();
+    }
+
+    cancelBtn.addEventListener('click', cancelHandler);
+    if (closeBtn) closeBtn.addEventListener('click', cancelHandler);
+    modal.addEventListener('click', function(evt) {
+        if (evt.target === modal) cancelHandler();
+    });
+
+    document.querySelectorAll('.propietario-delete-form').forEach(function(form) {
+        form.addEventListener('submit', function(evt) {
+            evt.preventDefault();
+            showModal(form);
+        });
+    });
+})();
+</script>
+{% endblock %}

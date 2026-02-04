@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleButtonInsides.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleNuevoContrato.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="contract-form-container">
+    <header class="contract-form-header">
+        <h1><i class="fas fa-file-contract"></i> Nuevo Contrato</h1>
+        {% if propietario %}
+            <p class="subtitle">Creando contrato para <strong>{{ propietario.nombre }}</strong> ({{ propietario.dni_ruc }})</p>
+        {% else %}
+            <p class="subtitle">Seleccione el propietario para crear el contrato</p>
+        {% endif %}
+    </header>
+
+    <!-- Barra de pasos (opcional) -->
+    <div class="contract-steps">
+        <div class="contract-step active"><span class="index">1</span> Datos</div>
+        <div class="contract-step"><span class="index">2</span> Maquinaria</div>
+        <div class="contract-step"><span class="index">3</span> Montos</div>
+        <div class="contract-step"><span class="index">4</span> Resumen</div>
+    </div>
+    <div class="contract-progress-bar"><div class="contract-progress-fill" style="width:25%"></div></div>
+
+    <form id="formContrato" method="POST" action="{{ url_for('contratos.crear_contrato_desde_contratos') }}">
+        <input type="hidden" name="return_url" value="{{ return_url or '' }}">
+
+        <!-- Selección Propietario (misma interfaz, sin continuar) -->
+        <section class="contract-section" style="margin-top: 10px;">
+            <h2 class="section-title"><i class="fas fa-user"></i> Propietario</h2>
+            <div class="contract-form-grid">
+
+                <div class="contract-field" style="grid-column: 1 / -1;">
+                    <label>Propietario <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="propietario_combo"
+                        list="propietarios_datalist"
+                        placeholder="Escribe y selecciona propietario..."
+                        autocomplete="off"
+                        value="{% if propietario %}{{ propietario.nombre }} ({{ propietario.dni_ruc }}) #{{ propietario.id }}{% endif %}"
+                        required
+                    >
+                    <datalist id="propietarios_datalist"></datalist>
+                    <input type="hidden" id="propietario_id" name="propietario_id" value="{{ propietario.id if propietario else '' }}">
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Código -->
+        <section class="contract-section">
+            <h2 class="section-title"><i class="fas fa-hashtag"></i> Código del Contrato</h2>
+            <div class="contract-form-grid">
+                <div class="contract-field">
+                    <label>Código (Automático)</label>
+                    <input type="text" name="codigo_contrato" placeholder="Ej: LP2501" readonly value="{{ (form_data.get('codigo_contrato') if form_data else (suggested_codigo or '')) }}">
+                    <small class="helper">Se generará automáticamente al guardar (formato: LPYYNN).</small>
+                </div>
+                <div class="contract-field">
+                    <label>Empresa <span class="required">*</span></label>
+                    <select name="empresa" id="empresa" required>
+                        {% set emp = (form_data.get('empresa') if form_data else '') %}
+                        <option value="" disabled {{ '' if emp else 'selected' }}>Seleccione una empresa</option>
+                        <option value="ORBES AGRICOLA SAC" {{ 'selected' if emp == 'ORBES AGRICOLA SAC' else '' }}>ORBES AGRICOLA SAC</option>
+                        <option value="LOVOL PERU SAC" {{ 'selected' if emp == 'LOVOL PERU SAC' else '' }}>LOVOL PERU SAC</option>
+                    </select>
+                    <small class="helper">Empresa asociada al contrato.</small>
+                </div>
+                <div class="contract-field">
+                    <label>Moneda del Contrato <span class="required">*</span></label>
+                    <select name="moneda_contrato" id="monedaContrato" required>
+                        {% set mon = (form_data.get('moneda_contrato') if form_data else 'PEN') %}
+                        <option value="PEN" {{ 'selected' if mon == 'PEN' else '' }}>PEN - Soles</option>
+                        <option value="USD" {{ 'selected' if mon == 'USD' else '' }}>USD - Dólares</option>
+                    </select>
+                    <small class="helper">Se aplicará a todos los montos del contrato.</small>
+                </div>
+                <div class="contract-field">
+                    <label>Asesor Comercial <span class="required">*</span></label>
+                    <select name="asesor_comercial" id="asesor_comercial" required>
+                        {% set asesor = (form_data.get('asesor_comercial') if form_data else '') %}
+                        <option value="" disabled {{ '' if asesor else 'selected' }}>Seleccione un asesor</option>
+                        {% for nombre in ['Alexander Bonifacio','Alonso Campos','Amelia Galvez','Amelia Salazar','Angela Huarkaya','Carlos Torres','Carol Bonifacio','Gabriela Antiporta','Hector Mayta','Julio Hernandez','Julio Mamani','Juan Olaya','Leonardo Villaverde','Luis Grimaldo','MIGUEL GERONIMO','Miguel Vela','Pareja Magaly','Pedro Santamaria','Ramses Castillo','Sebastian Fernandez','Yessina Bonifacio'] %}
+                        <option {{ 'selected' if asesor==nombre else '' }}>{{ nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="helper">Asigna el asesor responsable del contrato.</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Maquinarias -->
+        <section class="contract-section gradient">
+            <h2 class="section-title"><i class="fas fa-tractor"></i> Selección de Maquinarias</h2>
+            <p class="section-desc">Marca los equipos que formarán parte del contrato e ingresa el monto asociado a cada uno.</p>
+            <div id="tractores-lista" class="contract-highlight-box" style="max-height:240px; overflow-y:auto;">
+                {% if not propietario %}
+                    <div class="contract-alert warning u-mt-md" style="margin:0;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h4>Seleccione un propietario</h4>
+                            <p>Para cargar las maquinarias, seleccione primero el propietario.</p>
+                        </div>
+                    </div>
+                {% endif %}
+                {% for tractor in tractores %}
+                <div class="contract-field" style="padding:10px 12px; border:1px solid #e4e9e6; border-radius:12px; background:#fff; margin-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        {% set seleccionados = (form_data.getlist('tractores') if form_data else []) %}
+                        {% set checked = (tractor.id|string) in seleccionados %}
+                        <input type="checkbox" class="tractor-checkbox" name="tractores" value="{{ tractor.id }}" data-serie="{{ tractor.serie }}" {{ 'checked' if checked else '' }}>
+                        <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <strong style="color:#2c3e50;">{{ tractor.marca }} {{ tractor.modelo }}</strong>
+                                <span class="contract-chip">Serie: {{ tractor.serie }}</span>
+                            </div>
+                            {% if tractor.descripcion %}
+                            <small class="helper" style="margin:0;">{{ tractor.descripcion }}</small>
+                            {% endif %}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="contract-chip" data-chip>—</span>
+                            <input type="number" class="monto-tractor" name="monto_{{ tractor.id }}" placeholder="Monto" min="0" step="0.01" style="max-width:140px;" {{ '' if checked else 'disabled' }} value="{{ (form_data.get('monto_' ~ tractor.id) if form_data else '') }}">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Sección Montos -->
+        <section class="contract-section">
+            <h2 class="section-title"><i class="fas fa-coins"></i> Montos y Cálculos</h2>
+            <div class="contract-form-grid">
+                <div class="contract-field">
+                    <label>Total Deuda (<span id="lblMon1">PEN</span>)</label>
+                    <input type="text" id="totalDeuda" name="total_deuda" readonly placeholder="0.00" value="{{ (form_data.get('total_deuda') if form_data else '') }}">
+                    <small class="helper">Suma de montos por maquinaria.</small>
+                </div>
+                <div class="contract-field">
+                    <label>Adelantado (<span id="lblMon2">PEN</span>)</label>
+                    <input type="number" id="adelantado" name="adelantado" min="0" step="0.01" value="{{ (form_data.get('adelantado') if form_data else '0') }}" placeholder="0.00">
+                </div>
+                <div class="contract-field">
+                    <label>Monto Final (<span id="lblMon3">PEN</span>)</label>
+                    <input type="text" id="montoFinal" name="monto_final" readonly placeholder="0.00" value="{{ (form_data.get('monto_final') if form_data else '') }}">
+                </div>
+                <div class="contract-field">
+                    <label>Interés (Referencia) (<span id="lblMon4">PEN</span>)</label>
+                    <input type="number" id="interes" name="interes" min="0" step="0.01" value="{{ (form_data.get('interes') if form_data else '0') }}" placeholder="0.00">
+                </div>
+                <div class="contract-field">
+                    <label>Monto Total a Pagar (<span id="lblMon5">PEN</span>)</label>
+                    <input type="text" id="montoTotalPagar" name="monto_total_pagar" readonly placeholder="0.00" value="{{ (form_data.get('monto_total_pagar') if form_data else '') }}">
+                </div>
+            </div>
+            <div class="contract-alert warning u-mt-md">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <h4>Nota</h4>
+                    <p>El monto total se actualiza automáticamente según adelantos. Verifica antes de guardar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Botones -->
+        <div class="contract-button-group">
+            <button type="submit" class="btn-contrato"><i class="fas fa-save"></i> Guardar Contrato</button>
+            <a href="{{ return_url or url_for('contratos.lista_contratos') }}" class="btn-contrato secondary">Volver</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='JS/nuevo_contrato.js') }}"></script>
+{% endblock %}

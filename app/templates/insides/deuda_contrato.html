@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleDeudaContrato.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleInsidesShared.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleTractores.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="historial-container">
+    <div class="page-header">
+        <h1><i class="fas fa-file-invoice-dollar"></i> Gestión de Deudas de Contratos</h1>
+        <a href="{{ url_for('deuda.nueva_deuda') }}" class="btn btn-secondary">
+            <i class="fas fa-plus"></i> Nueva Deuda
+        </a>
+    </div>
+
+    <div class="search-section" style="margin-bottom: 18px;">
+        <div class="search-wrapper">
+            <div class="search-form-container">
+                <form id="search-form" method="GET" action="{{ url_for('deuda.lista_deudas') }}">
+                    <div class="search-input-group">
+                        <input type="text" id="search-input" name="q"
+                               placeholder="Buscar por contrato, propietario, tipo de deuda..."
+                               value="{{ search_query if search_query else '' }}">
+                        <button type="submit" class="btn-search">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a href="{{ url_for('deuda.lista_deudas') }}" class="btn-clear">
+                            <i class="fas fa-times"></i> Limpiar
+                        </a>
+                    </div>
+                    <div class="checkbox-filters" style="margin-top: 10px; display: flex; gap: 16px; align-items: center;">
+                        <label style="display: flex; gap: 8px; align-items: center;">
+                            <input type="checkbox" name="pendientes" value="1" {% if pendientes %}checked{% endif %} onchange="this.form.submit()">
+                            Filtrar Pendientes
+                        </label>
+                        <label style="display: flex; gap: 8px; align-items: center;">
+                            <input type="checkbox" name="vencidos" value="1" {% if vencidos %}checked{% endif %} onchange="this.form.submit()">
+                            Filtrar Vencidos
+                        </label>
+                        <a href="{{ url_for('deuda.exportar_deudas_excel', q=search_query, pendientes=pendientes, vencidos=vencidos, contrato_id=contrato_id) }}" class="btn-export">
+                            <i class="fas fa-file-excel"></i> Exportar Excel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="servicios-section">
+        <div class="servicios-header" style="display: flex; align-items: center; gap: 16px;">
+            <i class="fas fa-list"></i>
+            <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 12px; font-weight: 900; color: #105a4a; letter-spacing: 0.5px;">
+                Listado de Deudas
+                <span style="background: #105a4a; color: #fff; padding: 6px 18px; border-radius: 16px; font-size: 1em; font-weight: 700; margin-left: 8px;">
+                    {{ deudas.total }} registro{{ deudas.total != 1 and 's' or '' }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="table-wrapper" style="overflow-x:auto;">
+            <table class="historial-table nowrap-table" id="dataTable" style="table-layout: auto;">
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Contrato</th>
+                            <th>Propietario</th>
+                            <th>Asesor</th>
+                            <th>Número</th>
+                            <th>Tipo de Deuda</th>
+                            <th>Estado</th>
+                            <th>Monto Total</th>
+                            <th>Pagado</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Interés</th>
+                            <th>Días para Vencer</th>
+                            <th>Moneda</th>
+                            <th>Fecha Creación</th>
+                            <th>Fecha Vencimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deuda in deudas.items %}
+                        <tr data-id="{{ deuda.id }}" data-tractor-id="{{ deuda.tractor.id if deuda.tractor else '' }}"
+                            class="{% if deuda.estado_deuda == 'Pendiente' %}fila-pendiente{% elif deuda.estado_deuda == 'En Progreso' %}fila-progreso{% elif deuda.estado_deuda == 'Cancelado' %}fila-cancelada{% elif deuda.estado_deuda == 'Vencido' or (deuda.fecha_vencimiento and deuda.fecha_vencimiento < now.date() and deuda.estado_deuda != 'Cancelado') %}fila-vencida{% endif %}">
+                            <td class="actions-column">
+                                <div class="action-buttons">
+                                    {# BOTÓN: Ver Contrato #}
+                                    {% if deuda.contrato %}
+                                    <a href="{{ url_for('contratos.ver_contrato', contrato_id=deuda.contrato.id, next=request.url) }}"
+                                       class="btn-action btn-secondary" title="Ver Contrato">
+                                        <i class="fas fa-file-contract"></i>
+                                    </a>
+                                    {% endif %}
+
+                                    {# BOTÓN: Ver Pagos #}
+                                    <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, next=request.url) }}" 
+                                       class="btn-action btn-info" title="Ver Pagos"> 
+                                        <i class="fas fa-money-check-alt"></i>
+                                    </a>
+
+                                    {# BOTÓN: Registrar Pago (solo si no está cancelada) #}
+                                    {% if deuda.estado_deuda != 'Cancelado' and deuda.saldo_pendiente > 0 %}
+                                    <a href="{{ url_for('pagos.nuevo_pago', deuda_id=deuda.id, next=request.url) }}" 
+                                       class="btn-action btn-success" title="Registrar Pago"> 
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                    {% endif %}
+
+                                    {# Nota: Editar/Eliminar ocultos en /tractores/deudas/ por requerimiento #}
+                                </div>
+                            </td>
+                            <td>{% if deuda.contrato and deuda.contrato.codigo %}{{ deuda.contrato.codigo }}{% else %}N/A{% endif %}</td>
+                            <td>{% if deuda.contrato and deuda.contrato.propietario %}{{ deuda.contrato.propietario.nombre }}{% else %}N/A{% endif %}</td>
+                            <td>{% if deuda.contrato and deuda.contrato.asesor_comercial %}{{ deuda.contrato.asesor_comercial }}{% else %}N/A{% endif %}</td>
+                            <td>{{ deuda.numero if deuda.numero else 'N/A' }}</td>
+                            <td>{{ deuda.tipo }}</td>
+                            <td>
+                                {% if deuda.estado_deuda == 'Cancelado' %}
+                                    <span class="estado-cancelado">
+                                        <i class="fas fa-check-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% elif deuda.estado_deuda == 'Refinanciado' %}
+                                    <span class="estado-refinanciado">
+                                        <i class="fas fa-sync-alt"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% elif deuda.estado_deuda == 'Vencido' %}
+                                    <span class="estado-pendiente">
+                                        <i class="fas fa-exclamation-triangle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% elif deuda.estado_deuda == 'En Progreso' %}
+                                    <span class="estado-progreso">
+                                        <i class="fas fa-hourglass-half"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% else %}
+                                    <span class="estado-pendiente">
+                                        <i class="fas fa-exclamation-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="monto-total">
+                                {{ deuda.monto_total | format_number if deuda.monto_total else '0.00' }}
+                            </td>
+                            <td class="monto-pagado">
+                                {{ deuda.total_pagado | format_number if deuda.total_pagado else '0.00' }}
+                            </td>
+                            <td class="saldo-pendiente">
+                                {% if deuda.saldo_pendiente <= 0 %}
+                                    <span class="saldo-cero">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% else %}
+                                    <span class="saldo-deuda">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: bold;">
+                                {{ deuda.interes | format_number if deuda.interes else '0.00' }}
+                            </td>
+                            <td>
+                                {% if deuda.fecha_vencimiento %}
+                                    {% set dias_diff = (deuda.fecha_vencimiento - now.date()).days %}
+                                    {% if deuda.estado_deuda == 'Cancelado' %}
+                                        <span style="color: #28a745;">Cancelado</span>
+                                    {% elif deuda.estado_deuda == 'Refinanciado' %}
+                                        <span style="color: #17a2b8;">Refinanciado</span>
+                                    {% elif dias_diff < 0 %}
+                                        <span style="color: #dc3545; font-weight: bold;">Vencido ({{ dias_diff * -1 }} días)</span>
+                                    {% elif dias_diff == 0 %}
+                                        <span style="color: #ffc107; font-weight: bold;">Vence hoy</span>
+                                    {% elif dias_diff <= 7 %}
+                                        <span style="color: #ff9800; font-weight: bold;">{{ dias_diff }} días</span>
+                                    {% else %}
+                                        <span style="color: #28a745;">{{ dias_diff }} días</span>
+                                    {% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>{{ deuda.moneda }}</td>
+                            <td>{{ deuda.fecha_creacion.strftime('%Y-%m-%d %H:%M') if deuda.fecha_creacion else 'N/A' }}</td>
+                            <td>{{ deuda.fecha_vencimiento.strftime('%Y-%m-%d') if deuda.fecha_vencimiento else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+            </table>
+        </div>
+
+        {% if deudas.pages > 1 %}
+        <div class="pagination">
+            {% if deudas.has_prev %}
+            <a href="{{ url_for('deuda.lista_deudas', page=deudas.prev_num, q=search_query, pendientes=pendientes, vencidos=vencidos, contrato_id=contrato_id) }}" class="btn btn-secondary">
+                <i class="fas fa-chevron-left"></i> Anterior
+            </a>
+            {% else %}
+            <span class="btn btn-secondary disabled">
+                <i class="fas fa-chevron-left"></i> Anterior
+            </span>
+            {% endif %}
+
+            {% for page_num in deudas.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if deudas.page == page_num %}
+                    <a class="btn btn-primary active" href="{{ url_for('deuda.lista_deudas', page=page_num, q=search_query, pendientes=pendientes, vencidos=vencidos, contrato_id=contrato_id) }}">{{ page_num }}</a>
+                    {% else %}
+                    <a class="btn btn-secondary" href="{{ url_for('deuda.lista_deudas', page=page_num, q=search_query, pendientes=pendientes, vencidos=vencidos, contrato_id=contrato_id) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if deudas.has_next %}
+            <a href="{{ url_for('deuda.lista_deudas', page=deudas.next_num, q=search_query, pendientes=pendientes, vencidos=vencidos, contrato_id=contrato_id) }}" class="btn btn-secondary">
+                Siguiente <i class="fas fa-chevron-right"></i>
+            </a>
+            {% else %}
+            <span class="btn btn-secondary disabled">
+                Siguiente <i class="fas fa-chevron-right"></i>
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Colores de filas específicos y desactivar hover (requerimiento) */
+table.historial-table tbody tr.fila-cancelada { background: #e6f4ea !important; }
+table.historial-table tbody tr.fila-vencida { background: #f8d7da !important; }
+/* Pendiente en rojo */
+table.historial-table tbody tr.fila-pendiente { background: #ffb3b3 !important; color: #a80000 !important; }
+/* En Progreso en azul */
+table.historial-table tbody tr.fila-progreso { background: #e3f2fd !important; }
+
+/* Mantener el color en hover y desactivar efectos */
+/* Pequeño zoom en hover sin cambiar colores */
+table.historial-table tbody tr:hover { background: inherit !important; box-shadow: none !important; transform: scale(1.01) !important; }
+table.historial-table thead tr:hover { background: inherit !important; }
+table.historial-table tbody tr.fila-cancelada:hover { background: #e6f4ea !important; }
+table.historial-table tbody tr.fila-vencida:hover { background: #f8d7da !important; }
+table.historial-table tbody tr.fila-pendiente:hover { background: #ffb3b3 !important; color: #a80000 !important; }
+table.historial-table tbody tr.fila-progreso:hover { background: #e3f2fd !important; }
+
+/* Sin bordes visibles para uniformidad con tractores */
+table.historial-table, table.historial-table th, table.historial-table td { border: none !important; }
+
+/* Estado 'En Progreso' en azul */
+.estado-progreso { color: #17a2b8 !important; font-weight: bold; }
+
+/* Mostrar nombre de propietario completo (sin recortes/ellipsis) */
+table.historial-table th:nth-child(3),
+table.historial-table td:nth-child(3) {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+}
+</style>
+<style>
+/* Evitar saltos de línea y recortes en todas las tablas principales */
+.nowrap-table th, .nowrap-table td {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 320px !important;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptDeudaTable.js') }}"></script>
+<script>
+// Modal de confirmación para eliminar deudas
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('confirm-delete-modal');
+    const modalMsg = document.getElementById('confirm-delete-message');
+    const btnConfirm = document.getElementById('confirm-delete-accept');
+    const btnCancel = document.getElementById('confirm-delete-cancel');
+    const btnCancel2 = document.getElementById('confirm-delete-cancel-2');
+    let pendingForm = null;
+
+    function openModal(message) {
+        if (modal) {
+            modalMsg.textContent = message || '¿Eliminar esta deuda?';
+            modal.style.display = 'flex';
+        }
+    }
+    function closeModal() { if (modal) modal.style.display = 'none'; }
+
+    document.querySelectorAll('.delete-deuda-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            pendingForm = form;
+            const btn = form.querySelector('button[type="submit"]');
+            openModal(btn?.getAttribute('data-message'));
+        });
+    });
+
+    btnConfirm?.addEventListener('click', function() {
+        if (pendingForm) { closeModal(); pendingForm.submit(); pendingForm = null; }
+    });
+    btnCancel?.addEventListener('click', closeModal);
+    btnCancel2?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+});
+</script>
+<!-- Modal HTML de confirmación -->
+<div id="confirm-delete-modal" class="modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-content">
+        <span class="close-button" id="confirm-delete-cancel" aria-label="Cerrar">&times;</span>
+        <h2 class="modal-title">Confirmar eliminación</h2>
+        <p id="confirm-delete-message" class="modal-message">¿Eliminar esta deuda?</p>
+        <div class="button-container">
+            <button id="confirm-delete-accept" class="modal-button btn-danger">Eliminar</button>
+            <button id="confirm-delete-cancel-2" class="modal-button">Cancelar</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+/* Estilos para CRM Llamadas - alineado con paleta existente */
+:root {
+  --accent: #1a7a64;
+  --accent-2: #137333;
+  --bg: #f8f9fa;
+  --card-bg: #ffffff;
+  --text: #333;
+  --muted: #757575;
+  --border: #e0e0e0;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.actions-inline a, .actions-inline button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search-bar input[type="text"] {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.table-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.table-modern {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.table-modern thead th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 10px 12px;
+}
+
+.table-modern tbody tr {
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.table-modern tbody td {
+  padding: 10px 12px;
+  color: var(--text);
+}
+
+.badge-tipo {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 16px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.badge-servicios { background: #e3f2fd; color: #1565c0; border-color: #bbdefb; }
+.badge-repuestos { background: #fff8e1; color: #b26a00; border-color: #ffe082; }
+.badge-atencion { background: #e6f4ea; color: #137333; border-color: #c8e6c9; }
+
+.form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.form-field label { display:block; font-weight:600; color: var(--muted); margin-bottom: 6px; }
+.form-field input, .form-field select, .form-field textarea { 
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+}
+
+.form-actions { display:flex; gap:10px; }
+.btn-primary { background: var(--accent); color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+.btn-secondary { background: #e0e0e0; color:#333; text-decoration:none; padding:10px 14px; border-radius:8px; }
+
+@media (max-width: 992px) {
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .form-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,31 @@
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages and flashed_messages|length > 0 %}
+  {# Mostrar solo el primer mensaje relevante para evitar múltiples pop-ups #}
+  {% set category = flashed_messages[0][0] %}
+  {% set message = flashed_messages[0][1] %}
+  {% set normalized = 'error' if category in ['error','danger'] else category %}
+
+  {% if normalized == 'success' %}
+    <div id="success-modal" class="modal show" data-success-message="{{ message }}">
+      <div class="modal-content">
+        <span class="close-button">×</span>
+        <h2 class="modal-title">¡Éxito!</h2>
+        <p id="success-message" class="modal-message">{{ message }}</p>
+        <div class="button-container">
+          <button id="accept-button-success" class="modal-button">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  {% elif normalized == 'error' %}
+    <div id="error-modal" class="modal show" data-error-message="{{ message | safe }}">
+      <div class="modal-content">
+        <span class="close-button">×</span>
+        <h2 class="modal-title">¡Algo salió mal!</h2>
+        <p id="error-message" class="modal-message">{{ message }}</p>
+        <div class="button-container">
+          <button id="accept-button-error" class="modal-button">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

@@ -1,0 +1,411 @@
+/* ================================================================== */
+/* 🎨 DASHBOARD MODERNO - DISEÑO AVANZADO CON COLORES CORPORATIVOS */
+/* ================================================================== */
+
+/* ------------------------------------------------------------------ */
+/* VARIABLES DE COLOR DE LA EMPRESA */
+/* ------------------------------------------------------------------ */
+:root {
+    --color-principal: #105a4a; /* Verde oscuro elegante */
+    --color-secundario: #555; /* Gris oscuro para texto y detalles */
+    --color-claro: #f8f9fa; /* Fondo muy claro */
+    --color-texto-claro: white;
+    --color-texto-oscuro: #212529;
+    --borde-radio: 12px;
+    --sombra-suave: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --sombra-profunda: 0 8px 25px rgba(16, 90, 74, 0.15);
+    --transicion-suave: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* ESTILOS GLOBALES MEJORADOS */
+/* ------------------------------------------------------------------ */
+body {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.6;
+}
+
+/* Encabezados principales con diseño moderno */
+h1 {
+    color: var(--color-principal);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem !important;
+    position: relative;
+    padding-bottom: 15px;
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-principal), #1a7a64);
+    border-radius: 2px;
+}
+
+h2 {
+    color: var(--color-principal);
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: 2rem 0 1.5rem 0 !important;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, rgba(16, 90, 74, 0.05), rgba(16, 90, 74, 0.02));
+    border-left: 5px solid var(--color-principal);
+    border-radius: 0 var(--borde-radio) var(--borde-radio) 0;
+    position: relative;
+    overflow: hidden;
+}
+
+h2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: var(--transicion-suave);
+}
+
+h2:hover::before {
+    transform: translateX(100%);
+}
+
+/* Mensaje de bienvenida mejorado */
+p {
+    font-size: 1.1rem;
+    color: var(--color-texto-oscuro);
+    margin-bottom: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* 🎯 FILTRO GLOBAL REDESIGNED */
+/* ------------------------------------------------------------------ */
+.date-filter-form {
+    background: linear-gradient(135deg, white, #fdfdfd) !important;
+    border: none;
+    border-radius: var(--borde-radio);
+    padding: 25px;
+    box-shadow: var(--sombra-profunda) !important;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    transition: var(--transicion-suave);
+}
+
+.date-filter-form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-principal), #1a7a64, var(--color-principal));
+}
+
+.date-filter-form:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(16, 90, 74, 0.2) !important;
+}
+
+.date-filter-form h4 {
+    color: var(--color-principal);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.date-filter-form label {
+    font-weight: 600;
+    color: var(--color-texto-oscuro);
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.date-filter-form .form-control {
+    border: 2px solid rgba(16, 90, 74, 0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    transition: var(--transicion-suave);
+    background: rgba(248, 249, 250, 0.5);
+}
+
+.date-filter-form .form-control:focus {
+    border-color: var(--color-principal);
+    box-shadow: 0 0 0 3px rgba(16, 90, 74, 0.1);
+    background: white;
+}
+
+.date-filter-form .btn-primary {
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64) !important;
+    border: none !important;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 8px;
+    transition: var(--transicion-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.3);
+}
+
+.date-filter-form .btn-primary:hover {
+    background: linear-gradient(135deg, #0c483a, var(--color-principal)) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 90, 74, 0.4);
+}
+
+/* ------------------------------------------------------------------ */
+/* 🏆 TARJETAS PREMIUM */
+/* ------------------------------------------------------------------ */
+.card {
+    border: none;
+    border-radius: var(--borde-radio);
+    box-shadow: var(--sombra-suave) !important;
+    transition: var(--transicion-suave);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, white 0%, #fdfdfd 100%);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-principal), #1a7a64, var(--color-secundario));
+    opacity: 0;
+    transition: var(--transicion-suave);
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+.card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12) !important;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--color-secundario), #666) !important;
+    color: var(--color-texto-claro) !important;
+    padding: 20px 25px !important;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1));
+    transform: skewX(-15deg);
+}
+
+.card-header h5 {
+    color: var(--color-texto-claro) !important;
+    font-size: 1.2rem !important;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-body {
+    padding: 25px;
+    position: relative;
+}
+
+/* ------------------------------------------------------------------ */
+/* 📊 LISTAS DE INDICADORES MEJORADAS */
+/* ------------------------------------------------------------------ */
+.list-group-item {
+    font-size: 1.05rem;
+    padding: 15px 20px;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    color: var(--color-texto-oscuro);
+    transition: var(--transicion-suave);
+    position: relative;
+    overflow: hidden;
+}
+
+.list-group-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--color-principal);
+    transform: scaleY(0);
+    transition: var(--transicion-suave);
+}
+
+.list-group-item:hover {
+    background: linear-gradient(135deg, rgba(16, 90, 74, 0.05), rgba(16, 90, 74, 0.02));
+    color: var(--color-principal);
+    font-weight: 600;
+}
+
+.list-group-item:hover::before {
+    transform: scaleY(1);
+}
+
+.list-group-item:nth-child(even) {
+    background: rgba(248, 249, 250, 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* 🏷️ BADGES REDISEÑADOS */
+/* ------------------------------------------------------------------ */
+.badge {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 25px;
+    color: white !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: var(--transicion-suave);
+}
+
+.badge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: var(--transicion-suave);
+}
+
+.badge:hover::before {
+    left: 100%;
+}
+
+.badge.bg-primary { 
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64, #20c997) !important; 
+}
+
+.badge.bg-success { 
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64, #20c997) !important; 
+}
+
+.badge.bg-secondary { 
+    background: linear-gradient(135deg, var(--color-secundario), #666) !important; 
+}
+
+/* ------------------------------------------------------------------ */
+/* 📈 GRÁFICOS MEJORADOS */
+/* ------------------------------------------------------------------ */
+.card-body canvas {
+    border-radius: 8px;
+    background: rgba(248, 249, 250, 0.3);
+    padding: 10px;
+}
+
+.card-body #timeChart,
+.card-body #yearChart {
+    max-height: 400px;
+}
+
+.card-body #typeChart {
+    min-height: 450px;
+}
+
+/* ------------------------------------------------------------------ */
+/* ⚡ ANIMACIONES Y EFECTOS */
+/* ------------------------------------------------------------------ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+
+/* ------------------------------------------------------------------ */
+/* 📱 RESPONSIVIDAD MEJORADA */
+/* ------------------------------------------------------------------ */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+        padding: 12px 15px;
+    }
+    
+    .date-filter-form {
+        padding: 20px;
+    }
+    
+    .date-filter-form .d-flex {
+        flex-direction: column !important;
+        gap: 1rem !important;
+    }
+    
+    .card-header {
+        padding: 15px 20px !important;
+    }
+    
+    .card-body {
+        padding: 20px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 🎭 EFECTOS ESPECIALES */
+/* ------------------------------------------------------------------ */
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-principal), transparent);
+    margin: 2rem 0;
+    border-radius: 1px;
+}
+
+.text-muted {
+    color: rgba(33, 37, 41, 0.6) !important;
+    font-style: italic;
+}
+

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleGraficos.css') }}">
+{% endblock %}
+
+{% block content %}
+    <h1>¡Hola, {{ current_user.nombre_usuario }}!</h1>
+    
+    {# Mensaje de bienvenida según el rol #}
+    <p>Bienvenido al Panel de {{ current_user.rol.nombre | capitalize }}.</p>
+
+    <hr>
+
+    {# Nuevo Formulario de Filtro Global #}
+
+    <form method="GET" action="{{ url_for('dashboard') }}" class="mb-4 p-3 date-filter-form bg-light rounded shadow-sm">
+    <h4 class="mb-3">Filtro Global por Rango de Fechas 📅</h4>
+
+    <div class="d-flex flex-wrap gap-3 align-items-end">
+        <div class="flex-grow-1">
+            <label for="start_date" class="form-label fw-bold">Fecha de Inicio:</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" 
+                   value="{{ current_start_date }}" required>
+        </div>
+
+        <div class="flex-grow-1">
+            <label for="end_date" class="form-label fw-bold">Fecha de Fin:</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" 
+                   value="{{ current_end_date }}" required>
+        </div>
+        <div style="min-width: 180px;">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-2"></i>Aplicar Filtro
+            </button>
+        </div>
+    </div>
+
+    <small class="text-muted mt-2 d-block">
+        Por defecto, se muestra el último año. El filtro afecta a todos los indicadores.
+    </small>
+    </form>
+
+
+    <hr>
+        
+    {# INDICADORES DE GESTIÓN: VISIBLE SOLO SI el rol NO es 'mecanico' #}
+    {% if current_user.rol.nombre != 'mecanico' %}
+    
+        <h2 class="mt-4">Indicadores de Gestión de Tractores</h2>
+        <div class="row">
+            
+            <div class="col-md-4 mb-4">
+                <div class="card shadow">
+                    <div class="card-header"><h5 class="card-title mb-0">&nbsp;&nbsp;Total de Stock (por Marca) 🚜</h5></div>
+                    <ul class="list-group list-group-flush">
+                        {% if stock_by_marca %}
+                            {% for marca, total in stock_by_marca %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ marca if marca and marca.strip() else 'Sin Marca' }}
+                                    <span class="badge bg-primary rounded-pill">{{ total }}</span>
+                                </li>
+                            {% endfor %}
+                        {% else %}
+                             <li class="list-group-item text-center text-muted">No hay tractores en estado "stock" en el rango seleccionado.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        
+                    <div class="col-md-4 mb-4">
+                <div class="card shadow">
+                    <div class="card-header"><h5 class="card-title mb-0">&nbsp;&nbsp;Tractores Vendidos (por Marca) 💰</h5></div>
+                    <ul class="list-group list-group-flush">
+                        {% if vendidos_by_marca %}
+                            {% for marca, total in vendidos_by_marca %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ marca if marca and marca.strip() else 'Sin Marca' }}
+                                    <span class="badge bg-success rounded-pill">{{ total }}</span>
+                                </li>
+                            {% endfor %}
+                        {% else %}
+                             <li class="list-group-item text-center text-muted">No hay tractores vendidos en el rango seleccionado.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card shadow">
+                    <div class="card-header"><h5 class="card-title mb-0">&nbsp;&nbsp;Tractores Vendidos (por Departamento) 🗺️</h5></div>
+                    <ul class="list-group list-group-flush">
+                        {% if vendidos_by_departamento %}
+                            {% for departamento, total in vendidos_by_departamento %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ departamento if departamento and departamento.strip() else 'Sin Departamento' }}
+                                    <span class="badge bg-success rounded-pill">{{ total }}</span>
+                                </li>
+                            {% endfor %}
+                        {% else %}
+                             <li class="list-group-item text-center text-muted">No hay tractores vendidos con departamento asignado en el rango seleccionado.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <h2 class="mt-4">Análisis de Servicios</h2>
+        <div class="row">
+            
+            <div class="col-md-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">&nbsp;&nbsp;Servicios Totales por Mes (Tendencia) 📈</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if services_by_time_data %}
+                            <canvas id="timeChart"></canvas>
+                        {% else %}
+                            <p class="text-muted text-center">No hay datos de servicios disponibles para generar el gráfico mensual en el rango seleccionado.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8 offset-md-2 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">&nbsp;&nbsp;Servicios por tipo 🛠️</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if type_labels %} 
+                            <canvas id="typeChart"></canvas>
+                        {% else %}
+                            <p class="text-muted text-center">No hay datos de servicios disponibles para generar el gráfico por tipo en el rango seleccionado.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">&nbsp;&nbsp;Servicios Totales por Año 📊</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if services_by_year_data %}
+                            <canvas id="yearChart"></canvas>
+                        {% else %}
+                            <p class="text-muted text-center">No hay datos de servicios disponibles para generar el gráfico anual en el rango seleccionado.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='JS/scriptGraficos.js') }}"></script>
+
+    <!-- JSON data injected in non-JS script tags to avoid editor/JS parser errors -->
+    <script id="services-by-time-data" type="application/json">{{ services_by_time_data | tojson | safe }}</script>
+    <script id="services-by-year-data" type="application/json">{{ services_by_year_data | tojson | safe }}</script>
+    <script id="type-labels-data" type="application/json">{{ type_labels | tojson | safe }}</script>
+    <script id="type-data-mantenimiento" type="application/json">{{ type_data_mantenimiento | tojson | safe }}</script>
+    <script id="type-data-oservicios" type="application/json">{{ type_data_oservicios | tojson | safe }}</script>
+
+    <script>
+        // Read JSON data from the non-JS script tags (prevents editor parse errors)
+        const servicesByTimeData = JSON.parse(document.getElementById('services-by-time-data').textContent || 'null');
+        const servicesByYearData = JSON.parse(document.getElementById('services-by-year-data').textContent || 'null');
+        
+        const typeLabels = JSON.parse(document.getElementById('type-labels-data').textContent || 'null');
+        const typeDataMantenimiento = JSON.parse(document.getElementById('type-data-mantenimiento').textContent || 'null');
+        const typeDataOservicios = JSON.parse(document.getElementById('type-data-oservicios').textContent || 'null');
+
+        window.onload = function() {
+            createCharts(
+                servicesByTimeData,
+                servicesByYearData,
+                typeLabels,
+                typeDataMantenimiento,
+                typeDataOservicios
+            );
+        };
+    </script>
+
+{% endblock %}

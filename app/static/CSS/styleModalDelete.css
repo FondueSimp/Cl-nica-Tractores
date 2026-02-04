@@ -1,0 +1,49 @@
+/* styleModalDelete.css */
+
+/* Asegura que el contenedor principal del modal sea visible y se centre */
+#delete-confirmation-modal.modal {
+    /* Las propiedades de display: none/flex; ya las manejas con JS/inline, pero el resto es importante */
+    justify-content: center;
+    align-items: center;
+}
+
+/* El contenedor del contenido del modal */
+#delete-confirmation-modal .modal-content {
+    /* Hereda gran parte del estilo de styleButtonInsides.css, pero asegúrate del position: relative */
+    position: relative; 
+    text-align: center;
+    padding: 30px;
+}
+
+/* Estilos específicos para la X de cerrar */
+.close-button-delete {
+    color: #757575;
+    position: absolute; /* Posicionamiento absoluto */
+    top: 15px;         /* Distancia desde arriba */
+    right: 25px;       /* Distancia desde la derecha */
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;    /* Para alinear el símbolo */
+    transition: color 0.2s;
+}
+
+.close-button-delete:hover,
+.close-button-delete:focus {
+    color: #dc3545; /* Color rojo al pasar el ratón */
+    text-decoration: none;
+    outline: none;
+}
+
+/* Contenedor de botones para centrar y dar espacio */
+#delete-confirmation-modal .button-container {
+    display: flex;
+    justify-content: center; /* Centra los botones en el medio */
+    gap: 15px; /* Espacio entre los botones */
+    margin-top: 25px;
+}
+
+/* Mensaje del modal */
+#delete-confirmation-modal .modal-message {
+    color: #444;
+}

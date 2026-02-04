@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleMantenimientoForm.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/nueva_llamada.css') }}">
+{% endblock %}
+
+{% block content %}
+{# Se eliminan alerts locales para usar modales globales #}
+
+<div class="page-header">
+  <h1 class="page-title"><i class="fa-solid fa-phone"></i> Registrar Llamada</h1>
+</div>
+
+<form action="{{ url_for('llamadas.nueva_llamada') }}" method="POST" id="llamada-form">
+  <input type="hidden" id="departamento_name" name="departamento_name" value="">
+  <input type="hidden" id="provincia_name" name="provincia_name" value="">
+  <input type="hidden" id="distrito_name" name="distrito_name" value="">
+
+  <div class="maintenance-form-wrapper">
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-phone"></i>
+        <h2>Datos de la Llamada</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2-columns">
+          <div class="form-group position-relative">
+            <label for="serie_equipo">Serie del equipo</label>
+            <input type="text" id="serie_equipo" name="serie_equipo" placeholder="Escriba para buscar series" required>
+            <small class="help-text">Solo se permiten equipos Vendidos o Alquilados.</small>
+            <div id="series_dropdown" class="autocomplete-list hidden"></div>
+          </div>
+          <div class="form-group">
+            <label for="modelo_equipo">Modelo del equipo</label>
+            <input type="text" id="modelo_equipo" name="modelo_equipo" placeholder="Se completa por la serie" readonly class="readonly-input">
+          </div>
+          <div class="form-group">
+            <label for="codigo_preview">Código</label>
+            <input type="text" id="codigo_preview" value="{{ codigo_preview }}" readonly class="readonly-input">
+          </div>
+          <div class="form-group">
+            <label for="tipo">Tipo de llamada</label>
+            <select id="tipo" name="tipo" required>
+              <option value="" disabled {% if not llamada %}selected{% endif %}>-- Seleccione --</option>
+              {% set tipo_val = llamada.tipo if llamada else '' %}
+              <option value="Servicios" {% if tipo_val=='Servicios' %}selected{% endif %}>Servicios</option>
+              <option value="Repuestos" {% if tipo_val=='Repuestos' %}selected{% endif %}>Repuestos</option>
+              <option value="Otros" {% if tipo_val=='Otros' %}selected{% endif %}>Otros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="captacion">Captación</label>
+            <select id="captacion" name="captacion">
+              <option value="" disabled selected>-- Seleccione --</option>
+              <option value="INBOUND">INBOUND</option>
+              <option value="OUTBOUND">OUTBOUND</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="canal">Canal</label>
+            <select id="canal" name="canal">
+              <option value="" disabled selected>-- Seleccione --</option>
+              <option value="Teléfono">Teléfono</option>
+              <option value="Whatsapp">Whatsapp</option>
+              <option value="Email">Email</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Asesor</label>
+            <input type="text" value="{{ llamada.asesor.nombre_persona if llamada and llamada.asesor else (current_user.nombre_persona or current_user.nombre_usuario) }}" readonly class="readonly-input">
+          </div>
+
+          <div class="form-group position-relative">
+            <label for="asignado_search">Asignar a:</label>
+            <input type="text" id="asignado_search" placeholder="Buscar mecánico por nombre o usuario" autocomplete="off">
+            <input type="hidden" id="asignado" name="asignado" value="">
+            <div id="mecanicos_dropdown" class="autocomplete-list hidden"></div>
+            <small class="help-text">Solo usuarios con rol Mecánico.</small>
+          </div>
+            <div class="form-group">
+            <label for="estado">Estado</label>
+            {% set estado_val = llamada.estado if llamada else 'Abierto' %}
+            <select id="estado" name="estado">
+              <option value="Abierto" {% if estado_val=='Abierto' %}selected{% endif %}>Abierto</option>
+              <option value="En Proceso" {% if estado_val=='En Proceso' %}selected{% endif %}>En Proceso</option>
+              <option value="Atendido" {% if estado_val=='Atendido' %}selected{% endif %}>Atendido</option>
+            </select>
+            </div>
+          <div class="form-group textarea-group" style="grid-column: span 2;">
+            <label for="comentario">Comentario</label>
+            <textarea id="comentario" name="comentario" rows="4" maxlength="1000" placeholder="Resumen de la llamada (opcional)">{{ llamada.comentario if llamada else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-user"></i>
+        <h2>Información del Cliente</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-3-columns">
+          <div class="form-group">
+            <label for="dni_ruc">DNI/RUC</label>
+            <input type="text" id="dni_ruc" name="dni_ruc" placeholder="Ej: 10452367891" value="{{ llamada.dni_ruc if llamada else '' }}">
+          </div>
+          <div class="form-group">
+            <label for="nombre">Nombre / Razón Social</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Nombre o Razón Social" value="{{ llamada.nombre if llamada else '' }}">
+          </div>
+          <div class="form-group">
+            <label for="direccion">Dirección</label>
+            <input type="text" id="direccion" name="direccion" placeholder="Av. Principal 123" value="{{ llamada.direccion if llamada else '' }}">
+          </div>
+          <div class="form-group">
+            <label for="contacto">Nombre contacto</label>
+            <input type="text" id="contacto" name="contacto" placeholder="Juan Pérez" value="{{ llamada.contacto if llamada else '' }}">
+          </div>
+        </div>
+        <div class="grid-2-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" placeholder="999888777" value="{{ llamada.telefono if llamada else '' }}">
+          </div>
+          <div class="form-group">
+            <label for="email">Correo</label>
+            <input type="email" id="email" name="email" placeholder="correo@dominio.com" value="{{ llamada.email if llamada else '' }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-map-marker-alt"></i>
+        <h2>Ubicación</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-3-columns">
+          <div class="form-group">
+            <label for="departamento">Departamento</label>
+            <select id="departamento" name="departamento">
+              <option value="" disabled {% if not llamada %}selected{% endif %}>-- Seleccione Departamento --</option>
+              {% for d in departamentos %}
+              <option value="{{ d.idDepartamento }}" {% if llamada and llamada.departamento == d.departamento %}selected{% endif %}>{{ d.departamento }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="provincia">Provincia</label>
+            <select id="provincia" name="provincia">
+              <option value="" disabled {% if not llamada %}selected{% endif %}>-- Seleccione Provincia --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="distrito">Distrito</label>
+            <select id="distrito" name="distrito">
+              <option value="" disabled {% if not llamada %}selected{% endif %}>-- Seleccione Distrito --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="direccion">Dirección</label>
+          <input type="text" id="direccion" name="direccion" placeholder="Av. Principal 123" value="{{ llamada.direccion if llamada else '' }}">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="button-group">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Llamada</button>
+    <a class="btn btn-secondary" href="{{ url_for('llamadas.lista_llamadas') }}"><i class="fa-solid fa-arrow-left"></i> Volver a Llamadas</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<div id="llamadas-config" data-mecanicos-url="{{ mecanicos_api_url }}"></div>
+<script src="{{ url_for('static', filename='JS/nueva_llamada.js') }}"></script>
+{% endblock %}

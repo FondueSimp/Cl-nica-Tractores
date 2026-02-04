@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{{ title }} - Clínica de Maquinarias</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleSideBar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleSideBarInsides.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleModalPropietario.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='Images/logo.png') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav>
+            
+            {% if current_user.is_authenticated %}
+                
+            {% else %}
+                <a href="{{ url_for('login') }}">Iniciar Sesión</a>
+                <a href="{{ url_for('register') }}">Registro</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% if current_user.is_authenticated %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                    <img src="{{ url_for('static', filename='Images/lovol-peru.png') }}" alt="Lovol Peru Logo" style="max-width: 180px; width: 90%; display: block; margin-bottom: 4px; height: auto; object-fit: contain;">
+                    <img src="{{ url_for('static', filename='Images/logo-orbes-largo.png') }}" alt="Logo Orbes" style="max-width: 150px; width: 90%; display: block; margin-top: 0; height: auto; object-fit: contain; overflow: hidden;">
+                </div>
+            </div>
+            <ul class="sidebar-links">
+                {% if current_user.rol.nombre != 'cobranza' %}
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                {% endif %}
+                {% if current_user.rol.nombre == 'cobranza' %}
+                    <li><a href="{{ url_for('deuda.lista_deudas') }}">Deudas de Contratos</a></li>
+                    <li><a href="{{ url_for('contratos.lista_contratos') }}">Lista de Contratos</a></li>
+                    <li><a href="{{ url_for('llamadas.lista_llamadas') }}">Llamadas a Clientes</a></li>
+                    <li><a href="{{ url_for('propietarios.lista_propietarios') }}">Propietarios</a></li>
+                {% elif current_user.rol.nombre != 'mecanico' %}
+                    <li><a href="{{ url_for('tractores') }}">Todo Maquinarias</a></li>
+                    <li><a href="{{ url_for('tractores_transito') }}">⎣ Maquinarias en Tránsito</a></li>
+                    <li><a href="{{ url_for('tractores_stock') }}">⎣ Maquinarias en Stock</a></li>
+                    <li><a href="{{ url_for('tractores_vendidos') }}">⎣ Maquinarias Vendidas</a></li>
+                    <li><a href="{{ url_for('tractores_alquilados') }}">⎣ Maquinarias Alquiladas</a></li>
+                    {#{% if current_user.rol.nombre != 'asesor' %}
+                    <li><a href="{{ url_for('credito.tractores_credito') }}">⎣ Maquinarias en Crédito</a></li>
+                    {% endif %}
+                    #}
+                    <li><a href="{{ url_for('deuda.lista_deudas') }}">Deudas de Contratos</a></li>
+                    <li><a href="{{ url_for('contratos.lista_contratos') }}">Lista de Contratos</a></li>
+                    <li><a href="{{ url_for('llamadas.lista_llamadas') }}">Llamadas a Clientes</a></li>
+                    <li><a href="{{ url_for('propietarios.lista_propietarios') }}">Propietarios</a></li>
+                    <li><a href="{{ url_for('sucursales.lista_sucursales') }}">Sucursales</a></li>
+                    <li><a href="{{ url_for('usuarios.lista_usuarios') }}">Usuarios</a></li>
+                {% endif %}
+                {% if current_user.rol.nombre != 'cobranza' and current_user.rol.nombre != 'mecanico' %}
+                    <li><a href="{{ url_for('mantenimientos.lista_mantenimientos') }}">Todos los Servicios</a></li>
+                    <li><a href="{{ url_for('mantenimientos.lista_asignados') }}">⎣ Servicios Asignados</a></li>
+                    <li><a href="{{ url_for('mantenimientos.lista_pendientes') }}">⎣ Servicios Pendientes</a></li>
+                    <li><a href="{{ url_for('mantenimientos.lista_curso') }}">⎣ Servicios En Curso</a></li>
+                    <li><a href="{{ url_for('mantenimientos.lista_completados') }}">⎣ Servicios Completados</a></li>
+                    <li><a href="{{ url_for('mantenimientos.lista_cancelados') }}">⎣ Servicios Cancelados</a></li>
+                    <li><a href="{{ url_for('oservicios.lista_servicios') }}">Otros Servicios</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}" class="logout-link">Cerrar Sesión</a></li>
+            </ul>
+            <div class="user-info">
+                    <p>👤 {{ current_user.nombre_persona }}</p>
+                </div>
+        </aside>
+    {% endif %}
+
+    <main class="content">
+        {% block content %}{% endblock %}
+        {% include '_flash_modal.html' %}
+    </main>
+    
+    <!-- JavaScript de navegación universal -->
+    <script src="{{ url_for('static', filename='JS/backNavigation.js') }}"></script>
+    <script src="{{ url_for('static', filename='JS/sidebarEnhanced.js') }}"></script>
+    <script src="{{ url_for('static', filename='JS/flashModals.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

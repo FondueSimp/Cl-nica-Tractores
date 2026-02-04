@@ -1,0 +1,35 @@
+/* Theme color */
+:root{ --theme-primary: #0d4a3c; --theme-primary-contrast: #ffffff; --theme-primary-soft: #e6f0ed; }
+/* Tabs styling */
+.tabs{ display:flex; gap:12px; margin: 8px 0 16px; }
+.tab-btn{ display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #cfd8dc; border-radius:8px; background:#fff; color:var(--theme-primary); font-weight:600; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.06); transition: all .15s ease; }
+.tab-btn i{ color:var(--theme-primary); }
+.tab-btn:hover{ background:var(--theme-primary-soft); }
+.tab-btn.active{ background:var(--theme-primary); color:var(--theme-primary-contrast); border-color:var(--theme-primary); }
+.tab-btn.active i{ color:var(--theme-primary-contrast); }
+.tab-content.hidden{ display:none; }
+/* Headers in sections */
+.servicios-header{ display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f5f9f6; border:1px solid #e0e0e0; border-radius:8px; margin-bottom:10px; }
+.servicios-header i{ color:var(--theme-primary); }
+/* Table wrapper spacing */
+.table-wrapper{ margin-top:8px; }
+/* Status tags reuse */
+.status-tag{ padding:4px 8px; border-radius:999px; font-size:12px; border:1px solid #cfd8dc; }
+.status-Abierto{ background:#fff3cd; border-color:#ffeeba; }
+.status-EnProceso{ background:#d1ecf1; border-color:#bee5eb; }
+.status-Atendido{ background:#d4edda; border-color:#c3e6cb; }
+/* Buttons override to theme */
+.btn.btn-primary{ background: var(--theme-primary); border-color: var(--theme-primary); color: var(--theme-primary-contrast); }
+.btn.btn-secondary{ background: #ffffff; border-color: var(--theme-primary); color: var(--theme-primary); }
+.btn.btn-primary:hover{ filter: brightness(0.9); }
+.btn.btn-secondary:hover{ background: var(--theme-primary-soft); }
+/* Specific style for Add Service button as requested */
+.btn-add-service{ background: #5a6268 !important; border-color: #5a6268 !important; color: #ffffff !important; }
+.btn-add-service:hover{ filter: brightness(0.95); }
+/* Panel card + appear animation to unify both sections */
+.panel-card{ background:#ffffff; border:1px solid #e0e0e0; border-radius:12px; padding:14px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+.appear{ animation: fadeSlideIn .22s ease-out; }
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}

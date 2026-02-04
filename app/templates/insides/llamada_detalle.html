@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleMantenimientoForm.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/tractores_inline.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/llamada_detalle.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/nueva_llamada.css') }}">
+{% endblock %}
+{% block content %}
+  <div class="card-section" style="margin-top:8px;">
+    <div class="card-header">
+      <i class="bi bi-info-circle"></i>
+      <h2>Resumen</h2>
+    </div>
+    <div class="card-body">
+      <div class="grid-3-columns">
+        <div class="form-group">
+          <label>Modelo Equipo</label>
+          <input type="text" value="{{ llamada.modelo_equipo or (llamada.tractor.modelo if llamada.tractor) or '' }}" readonly class="readonly-input">
+        </div>
+        <div class="form-group">
+          <label>Serie Equipo</label>
+          <input type="text" value="{{ llamada.serie_equipo or (tractor_equipo.serie if tractor_equipo) or '' }}" readonly class="readonly-input">
+        </div>
+        <div class="form-group">
+          <label>Tipo de Pago</label>
+          <input type="text" value="{{ (tractor_equipo.estadoP if tractor_equipo) or llamada.estadoP or llamada.tipo_pago or '' }}" readonly class="readonly-input">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-section" style="margin-top:16px;">
+    <div class="card-header">
+      <i class="bi bi-pencil-square"></i>
+      <h2>Editar Llamada</h2>
+      <div style="margin-left:auto; display:flex; gap:8px;">
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="llamadaForm" method="POST" action="{{ url_for('llamadas.detalle_llamada', id=llamada.id, next=request.args.get('next')) }}" data-dep-name="{{ llamada.departamento or '' }}" data-prov-name="{{ llamada.provincia or '' }}" data-dist-name="{{ llamada.distrito or '' }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next') }}" />
+
+        <div class="grid-2-columns">
+          <div class="form-group">
+            <label>Creado por:</label>
+            <input type="text" value="{{ (llamada.asesor.nombre_persona or llamada.asesor.nombre_usuario) if llamada.asesor }}" readonly class="readonly-input">
+          </div>
+          <div class="form-group position-relative">
+            <label for="asignado_search">Asignado a</label>
+            <input
+              type="text"
+              id="asignado_search"
+              placeholder="Buscar mecánico por nombre o usuario"
+              autocomplete="off"
+              value="{{ ((llamada.asignado_usuario.nombre_persona or '') ~ ' (' ~ (llamada.asignado_usuario.nombre_usuario or '') ~ ')') if llamada.asignado_usuario else '' }}">
+            <input type="hidden" id="asignado" name="asignado" value="{{ llamada.asignado or '' }}">
+            <div id="mecanicos_dropdown" class="autocomplete-list hidden"></div>
+            <small class="help-text">Si lo dejas vacío, queda sin asignación.</small>
+          </div>
+        </div>
+
+        <div class="grid-2-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label>Código</label>
+            <input type="text" value="{{ llamada.codigo or ('SC' ~ '%04d'|format(llamada.id)) }}" readonly class="readonly-input">
+          </div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="text" value="{{ llamada.fecha_creacion.strftime('%Y-%m-%d %H:%M') if llamada.fecha_creacion }}" readonly class="readonly-input">
+          </div>
+        </div>
+
+        <div class="grid-3-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="serie_equipo">Serie</label>
+            <input type="text" id="serie_equipo" name="serie_equipo" value="{{ llamada.serie_equipo or '' }}" readonly class="readonly-input">
+          </div>
+          <div class="form-group">
+            <label for="tipo">Tipo de llamada</label>
+            <select id="tipo" name="tipo" required>
+              <option value="Servicios" {{ 'selected' if (llamada.tipo or '') == 'Servicios' }}>Servicios</option>
+              <option value="Repuestos" {{ 'selected' if (llamada.tipo or '') == 'Repuestos' }}>Repuestos</option>
+              <option value="Otros" {{ 'selected' if (llamada.tipo or '') == 'Otros' }}>Otros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+              <option value="Abierto" {{ 'selected' if (llamada.estado or '') == 'Abierto' }}>Abierto</option>
+              <option value="En Proceso" {{ 'selected' if (llamada.estado or '') == 'En Proceso' }}>En Proceso</option>
+              <option value="Atendido" {{ 'selected' if (llamada.estado or '') == 'Atendido' }}>Atendido</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="captacion">Captación</label>
+            <select id="captacion" name="captacion">
+              <option value="" {{ 'selected' if not llamada.captacion or (llamada.captacion or '') == '' }}>-- Seleccione --</option>
+              <option value="INBOUND" {{ 'selected' if (llamada.captacion or '') == 'INBOUND' }}>INBOUND</option>
+              <option value="OUTBOUND" {{ 'selected' if (llamada.captacion or '') == 'OUTBOUND' }}>OUTBOUND</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="canal">Canal</label>
+            <select id="canal" name="canal">
+              <option value="" {{ 'selected' if not llamada.canal or (llamada.canal or '') == '' }}>-- Seleccione --</option>
+              <option value="Teléfono" {{ 'selected' if (llamada.canal or '') == 'Teléfono' }}>Teléfono</option>
+              <option value="Whatsapp" {{ 'selected' if (llamada.canal or '') == 'Whatsapp' }}>Whatsapp</option>
+              <option value="Email" {{ 'selected' if (llamada.canal or '') == 'Email' }}>Email</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h4><i class="bi bi-person-badge"></i> Datos del Propietario</h4>
+        </div>
+
+        <div class="grid-3-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="dni_ruc">DNI/RUC</label>
+            <input type="text" id="dni_ruc" name="dni_ruc" value="{{ llamada.dni_ruc or (llamada.propietario.dni_ruc if llamada.propietario) }}">
+          </div>
+          <div class="form-group">
+            <label for="nombre">Nombre / Razón Social</label>
+            <input type="text" id="nombre" name="nombre" value="{{ llamada.nombre or (llamada.propietario.nombre if llamada.propietario) }}">
+          </div>
+          <div class="form-group">
+            <label for="contacto">Nombre contacto</label>
+            <input type="text" id="contacto" name="contacto" value="{{ llamada.contacto or (llamada.propietario.nombre_contacto if llamada.propietario) }}">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:8px;">
+          <label for="direccion">Dirección</label>
+          <input type="text" id="direccion" name="direccion" value="{{ llamada.direccion }}">
+        </div>
+
+        <div class="grid-3-columns" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="departamento">Departamento</label>
+            <select id="departamento" name="departamento">
+              <option value="">-- Seleccione Departamento --</option>
+              {% for d in departamentos %}
+                <option value="{{ d.idDepartamento }}" {% if (llamada.departamento or '') == d.departamento %}selected{% endif %}>{{ d.departamento }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="provincia">Provincia</label>
+            <select id="provincia" name="provincia">
+              <option value="">-- Seleccione Provincia --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="distrito">Distrito</label>
+            <select id="distrito" name="distrito">
+              <option value="">-- Seleccione Distrito --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group textarea-group" style="margin-top:8px;">
+          <label for="comentario">Comentario</label>
+          <textarea id="comentario" name="comentario" rows="4" maxlength="1000">{{ llamada.comentario }}</textarea>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
+            <a class="btn btn-secondary" href="{{ request.args.get('next') or url_for('llamadas.lista_llamadas') }}"><i class="bi bi-arrow-left"></i>Volver</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% if seguimientos is defined %}
+  <div class="card-section" style="margin-top:16px;">
+    <div class="card-header">
+      <i class="bi bi-table"></i>
+      <h2>Seguimientos Registrados</h2>
+    </div>
+    <div class="card-body">
+      <div class="table-wrapper">
+        <table class="historial-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Creado por:</th>
+              <th>Código</th>
+              <th>Serie</th>
+              <th>Tipo</th>
+              <th>Tipo de Pago</th>
+              <th>Captación</th>
+              <th>Canal</th>
+              <th>Estado</th>
+              <th>Nombre/Razón</th>
+              <th>Contacto</th>
+              <th>Comentario</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in seguimientos %}
+            <tr>
+              <td>{{ s.fecha.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ (s.asesor and (s.asesor.nombre_persona or s.asesor.nombre_usuario)) or (llamada.asesor.nombre_persona or llamada.asesor.nombre_usuario) }}</td>
+              <td class="codigo-col">{{ s.codigo_llamada or (llamada.codigo or ('SC' ~ '%04d'|format(llamada.id))) }}</td>
+              <td>{{ s.serie_equipo or (seg_tractores[loop.index0].serie if seg_tractores and seg_tractores|length>loop.index0 and seg_tractores[loop.index0]) or llamada.serie_equipo or (tractor_equipo.serie if tractor_equipo) or '—' }}</td>
+              <td>{{ s.tipo_llamada or llamada.tipo or '—' }}</td>
+              <td>{{ (seg_tractores[loop.index0].estadoP if seg_tractores and seg_tractores|length>loop.index0 and seg_tractores[loop.index0]) or s.estadoP or (tractor_equipo.estadoP if tractor_equipo) or llamada.estadoP or llamada.tipo_pago or '—' }}</td>
+              <td>{{ s.captacion or llamada.captacion or '—' }}</td>
+              <td>{{ s.canal or llamada.canal or '—' }}</td>
+              <td>{{ s.estado or llamada.estado or '—' }}</td>
+              <td>{{ s.nombre_razon or llamada.nombre or '—' }}</td>
+              <td>{{ s.contacto or llamada.contacto or '—' }}</td>
+              <td title="{{ s.comentario or '' }}">{{ (s.comentario[:60] ~ '...') if s.comentario and s.comentario|length > 60 else (s.comentario or '—') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="10">
+                <div class="empty-state">
+                  <i class="fas fa-inbox"></i>
+                  <p>No hay seguimientos registrados.</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+ </div>
+{% endblock %}
+
+{% block scripts %}
+<div id="llamadas-config" data-mecanicos-url="{{ mecanicos_api_url }}"></div>
+<script src="{{ url_for('static', filename='JS/llamada_detalle.js') }}"></script>
+<script src="{{ url_for('static', filename='JS/historialMantenimientos.js') }}"></script>
+<script src="{{ url_for('static', filename='JS/tractores_inline.js') }}"></script>
+{% endblock %}

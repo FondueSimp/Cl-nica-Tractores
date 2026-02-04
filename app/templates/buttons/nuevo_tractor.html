@@ -1,0 +1,341 @@
+    {% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleMantenimientoForm.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleNuevoTractor.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<title>{% if tractor %}Editar Maquinaria{% else %}Agregar Maquinaria{% endif %}</title>
+{% endblock %}
+
+{% block content %}
+{# Los modales de flash se renderizan globalmente en base.html #}
+
+<form action="{{ url_for('editar_tractor', serie=tractor.serie) if tractor else url_for('nuevo_tractor') }}" method="post" id="main-form">
+    <div class="maintenance-form-wrapper">
+        
+        {# SECCIÓN 1: Información del Tractor #}
+        <div class="card-section">
+            <div class="card-header">
+                <i class="fas fa-tractor"></i>
+                <h2>{% if tractor %}Editar Maquinaria{% else %}Agregar Maquinaria{% endif %}</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid-2-columns">
+                    <div class="form-group">
+                        <label for="equipo">Equipo:</label>
+                        <input type="text" id="equipo" name="equipo" value="{{ tractor.equipo if tractor else form_data.equipo or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="marca">Marca:</label>
+                        <select id="marca" name="marca">
+                            <option value="" disabled selected>Seleccionar una marca</option>
+                            {% set marcas = ['Lovol', 'Deutz Fahr', 'McCormick'] %}
+                            {% for marca_opcion in marcas %}
+                                <option value="{{ marca_opcion }}" {% if tractor and tractor.marca==marca_opcion %} selected {% elif form_data.marca==marca_opcion %} selected {% endif %}>
+                                    {{ marca_opcion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="empresa">Empresa:</label>
+                        <select id="empresa" name="empresa">
+                            <option value="" disabled selected>Seleccionar una Empresa</option>
+                            {% set empresas = ['Lovol', 'Orbes Agrícola'] %}
+                            {% for empresa_opcion in empresas %}
+                                <option value="{{ empresa_opcion }}" {% if tractor and tractor.empresa == empresa_opcion %} selected {% elif form_data.empresa == empresa_opcion %} selected {% endif %}>
+                                    {{ empresa_opcion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelo">Modelo:</label>
+                        <input type="text" id="modelo" name="modelo" value="{{ tractor.modelo if tractor else form_data.modelo or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="ano">Año:</label>
+                        <input type="number" id="ano" name="ano" value="{{ tractor.ano if tractor else form_data.ano or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="serie">Serie: <span class="required">*</span></label>
+                        <input type="text" id="serie" name="serie" value="{{ (tractor.serie or '') if tractor else (form_data.serie or '') }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# SECCIÓN 2: Información del Motor #}
+        <div class="card-section">
+            <div class="card-header">
+                <i class="fas fa-cog"></i>
+                <h2>Información del Motor</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid-3-columns">
+                    <div class="form-group">
+                        <label for="motor-marca">Motor Marca:</label>
+                        <input type="text" id="motor-marca" name="motor-marca" value="{{ (tractor.motor_marca or '') if tractor else (form_data.get('motor-marca') or '') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="motor-modelo">Motor Modelo:</label>
+                        <input type="text" id="motor-modelo" name="motor-modelo" value="{{ (tractor.motor_modelo or '') if tractor else (form_data.get('motor-modelo') or '') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="motor-serie">Motor Serie:</label>
+                        <input type="text" id="motor-serie" name="motor-serie" value="{{ (tractor.motor_serie or '') if tractor else (form_data.get('motor-serie') or '') }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# SECCIÓN 3: Fechas y Garantía #}
+        <div class="card-section">
+            <div class="card-header">
+                <i class="fas fa-calendar-alt"></i>
+                <h2>Fechas y Garantía</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid-3-columns">
+                    <div class="form-group">
+                        <label for="eta">ETA:</label>
+                        <input type="date" id="eta" name="eta" value="{{ tractor.eta.strftime('%Y-%m-%d') if tractor and tractor.eta else form_data.eta or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="gta-fab">GTA FAB:</label>
+                        <input type="date" id="gta-fab" name="gta-fab" value="{{ tractor.gta_fab.strftime('%Y-%m-%d') if tractor and tractor.gta_fab else form_data['gta-fab'] or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="situacion">Situación:</label>
+                        <select id="situacion" name="situacion">
+                            <option value="" disabled selected hidden>-- Seleccionar --</option>
+                            <option value="Nuevo" {% if (tractor and tractor.situacion=='Nuevo') or (form_data.situacion=='Nuevo') %}selected{% endif %}>Nuevo</option>
+                            <option value="Segunda" {% if (tractor and tractor.situacion=='Segunda') or (form_data.situacion=='Segunda') %}selected{% endif %}>Segunda</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="gta-fields-group" style="display: none; margin-top: 20px;">
+                    <div class="grid-2-columns">
+                        <div class="form-group">
+                            <label for="gta-horas">GTA Horas:</label>
+                            <input type="number" id="gta-horas" name="gta-horas" value="{{ tractor.gta_horas if tractor else form_data['gta-horas'] or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="gta-vcto">GTA VCTO:</label>
+                            <input type="date" id="gta-vcto" name="gta-vcto" value="{{ tractor.gta_vcto.strftime('%Y-%m-%d') if tractor and tractor.gta_vcto else form_data['gta-vcto'] or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# SECCIÓN 4: Estado y Ubicación #}
+        <div class="card-section">
+            <div class="card-header">
+                <i class="fas fa-map-marker-alt"></i>
+                <h2>Estado y Ubicación del Tractor</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid-2-columns">
+                    <div class="form-group" style="margin-top: 20px; align-self: flex-end;">
+                        <label for="estado">Estado: <span class="required">*</span></label>
+                        <select id="estado" name="estado" onchange="togglePropietarioForm()" required class="form-control">
+                            <option value="" disabled {% if not tractor or not tractor.estado %}selected{% endif %} hidden>-- Seleccionar --</option>
+                            <option value="Tránsito" {% if (tractor and tractor.estado == 'Tránsito') or (form_data.estado == 'Tránsito') %}selected{% endif %}>Tránsito</option>
+                            <option value="Stock" {% if (tractor and tractor.estado == 'Stock') or (form_data.estado == 'Stock') %}selected{% endif %}>Stock</option>
+                            <option value="Vendido" {% if (tractor and tractor.estado == 'Vendido') or (form_data.estado == 'Vendido') %}selected{% endif %}>Vendido</option>
+                            <option value="Alquilado" {% if (tractor and tractor.estado == 'Alquilado') or (form_data.estado == 'Alquilado') %}selected{% endif %}>Alquilado</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="estadoP-fields-group" style="display: none; margin-top: 20px; align-self: flex-end;">
+                        <label for="estadoP">Estado de Pago:</label>
+                        <select id="estadoP" name="estadoP" class="form-control">
+                            <option value="" disabled {% if not tractor or not tractor.estadoP %}selected{% endif %} hidden>-- Seleccionar Estado de Pago --</option>
+                            {% set estados_pago = ['Contado', 'Crédito'] %}
+                            {% for estado in estados_pago %}
+                                <option value="{{ estado }}" {% if tractor and tractor.estadoP == estado %}selected{% elif form_data.estadoP == estado %}selected{% endif %}>{{ estado }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="nro-factura-group" style="display: none; width: 100%; margin-top: 20px;">
+                        <label for="nro_factura">Nro. Factura</label>
+                        <input type="text" id="nro_factura" name="nro_factura" class="form-control" style="width: 100%;" value="{{ form_data.nro_factura or (tractor.nro_factura if tractor else '') }}">
+                    </div>
+
+                    <div class="form-group" id="tipo-venta-group" style="display: none; margin-top: 20px; align-self: flex-end;">
+                        <label for="tipo_venta">Tipo de Crédito</label>
+                        <select id="tipo_venta" name="tipo_venta" class="form-control">
+                            <option value="" disabled {% if not tractor or not tractor.tipo_venta %}selected{% endif %} hidden>-- Seleccione --</option>
+                            <option value="Licitación" {% if (form_data.tipo_venta or (tractor.tipo_venta if tractor else '')) == 'Licitación' %}selected{% endif %}>Licitación</option>
+                            <option value="Compra directa" {% if (form_data.tipo_venta or (tractor.tipo_venta if tractor else '')) == 'Compra directa' %}selected{% endif %}>Compra directa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2-columns" style="margin-top: 20px;">
+                    <div class="form-group" id="fecha-salida-group" style="display: none;">
+                            <label for="fecha-salida">Fecha de Salida:</label>
+                            <input type="date" id="fecha-salida" name="fecha_salida" class="form-control" value="{{ tractor.fecha_salida.strftime('%Y-%m-%d') if tractor and tractor.fecha_salida else form_data.fecha_salida or '' }}">
+                    </div>
+                    <div class="form-group" id="fecha-llegada-group" style="display: none;">
+                            <label for="fecha-llegada">Estimación de llegada:</label>
+                            <input type="date" id="fecha-llegada" name="fecha_llegada" class="form-control" value="{{ tractor.fecha_llegada.strftime('%Y-%m-%d') if tractor and tractor.fecha_llegada else form_data.fecha_llegada or '' }}">
+                    </div>
+                </div>
+
+                <div class="form-group" id="fecha-venta-group" style="display: none; margin-top: 20px; align-self: flex-end;">
+                    <label for="fecha-venta">Fecha de Entrega</label>
+                    <input type="date" id="fecha-venta" name="fecha_venta" class="form-control" value="{{ tractor.fecha_venta.strftime('%Y-%m-%d') if tractor and tractor.fecha_venta else form_data.fecha_venta or '' }}">
+                </div>
+
+                <div class="grid-2-columns" style="margin-top: 20px;">
+                    <div class="form-group" id="sucursal-group" style="display:none;">
+                            <label for="sucursal_id">Sucursal:</label>
+                            <select id="sucursal_id" name="sucursal_id" class="form-control">
+                                <option value="" disabled {% if not tractor or tractor.sucursal_id is none %}selected{% endif %} hidden>-- Seleccionar --</option>
+                                {% for sucursal in sucursales %}
+                                    {% set current_id = sucursal.id | string %}
+                                    {% set selected_id = tractor.sucursal_id | string if tractor and tractor.sucursal_id is not none else form_data.sucursal_id %}
+                                    <option value="{{ sucursal.id }}" {% if current_id==selected_id %}selected{% endif %}>{{ sucursal.ubicacion }}</option>
+                                {% endfor %}
+                            </select>
+                    </div>
+                </div>
+
+                <div class="grid-2-columns" style="margin-top: 20px;">
+                    <div class="form-group" id="ubicacionB-group" style="display:none;">
+                            <label for="tractor-departamento">DEPARTAMENTO:</label>
+                            <select class="form-control select2" id="tractor-departamento" name="tractor-departamento">
+                                <option value="" disabled {% if not selected_tractor_depto_id %}selected{% endif %} hidden>Seleccione Departamento</option>
+                                {% for depto in departamentos %}
+                                    <option value="{{ depto.idDepartamento }}" {% if depto.idDepartamento|string == selected_tractor_depto_id|string %}selected{% endif %}>{{ depto.departamento }}</option>
+                                {% endfor %}
+                            </select>
+                    </div>
+                    <div class="form-group" id="ubicacionA-group" style="display:none;">
+                            <label for="ubicacionA">Ubicación:</label>
+                            <input type="text" id="ubicacionA" name="ubicacionA" class="form-control" value="{{ tractor.ubicacionA if tractor else form_data.ubicacionA or '' }}">
+                    </div>
+                </div>
+                    <input type="hidden" id="tractor_departamento_name" name="tractor_departamento_name" value="{{ form_data.tractor_departamento_name or '' }}">
+                    <input type="hidden" id="tractor_provincia_name" name="tractor_provincia_name" value="{{ form_data.tractor_provincia_name or '' }}">
+                    <input type="hidden" id="tractor_distrito_name" name="tractor_distrito_name" value="{{ form_data.tractor_distrito_name or '' }}">
+            </div>
+        </div>
+
+        {# SECCIÓN 5: Propietario (se muestra dinámicamente) #}
+        <div class="card-section" id="propietario-section" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-user"></i>
+                <h2>Información del Propietario</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid-2-columns">
+                    <div class="form-group">
+                        <label for="dni-ruc">DNI/RUC:</label>
+                        <input type="text" id="dni-ruc" name="dni-ruc" value="{{ propietario.dni_ruc if propietario else form_data['dni-ruc'] or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre-propietario">Nombre:</label>
+                        <input type="text"
+                               id="nombre-propietario"
+                               name="nombre-propietario"
+                               value="{{ propietario.nombre if propietario else form_data['nombre-propietario'] or '' }}"
+                               list="propietario-suggestions"
+                               autocomplete="off"
+                               data-suggest-url="{{ url_for('propietarios.api_buscar_propietarios') }}">
+                        <datalist id="propietario-suggestions"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="contacto">Contacto:</label>
+                        <input type="text" id="contacto" name="contacto" value="{{ propietario.contacto if propietario else form_data.contacto or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre-contacto">Nombre del contacto:</label>
+                        <input type="text" id="nombre-contacto" name="nombre-contacto" value="{{ propietario.nombre_contacto if propietario else form_data['nombre-contacto'] or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Correo:</label>
+                        <input type="email" id="email" name="email" value="{{ (propietario.email if propietario else form_data.email) or '' }}">
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <h4><i class="fas fa-map"></i> Ubicación del Propietario</h4>
+                    <div class="grid-3-columns">
+                        <div class="form-group">
+                            <label for="departamento">DEPARTAMENTO:</label>
+                            <select id="departamento" name="departamento" onchange="cargarProvincias(this.value)">
+                                <option value="" disabled selected hidden>-- Seleccionar Departamento --</option>
+                                {% for depto in departamentos %}
+                                    {% set current_id = depto.idDepartamento | string %}
+                                    {% set selected_val = selected_depto_id | string if selected_depto_id is not none else form_data.departamento %}
+                                    <option value="{{ depto.idDepartamento }}" {% if current_id==selected_val %}selected{% endif %}>
+                                        {{ depto.departamento }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="provincia">PROVINCIA:</label>
+                            <select id="provincia" name="provincia" onchange="cargarDistritos(this.value)">
+                                <option value="" disabled {% if not selected_provincia_id and not form_data.provincia %}selected{% endif %} hidden>-- Seleccionar Provincia --</option>
+                                {% if provincias_cargadas %}
+                                    {% for prov in provincias_cargadas %}
+                                        {% set current_id = prov.idProvincia | string %}
+                                        {% set selected_val = selected_provincia_id | string if selected_provincia_id is not none else form_data.provincia %}
+                                        <option value="{{ prov.idProvincia }}" {% if current_id==selected_val %}selected{% endif %}>
+                                            {{ prov.provincia }}
+                                        </option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="distrito">DISTRITO:</label>
+                            <select id="distrito" name="distrito">
+                                <option value="" disabled {% if not selected_distrito_id and not form_data.distrito %}selected{% endif %} hidden>-- Seleccionar Distrito --</option>
+                                {% if distritos_cargados %}
+                                    {% for dist in distritos_cargados %}
+                                        {% set current_id = dist.idDistrito | string %}
+                                        {% set selected_val = selected_distrito_id | string if selected_distrito_id is not none else form_data.distrito %}
+                                        <option value="{{ dist.idDistrito }}" {% if current_id==selected_val %}selected{% endif %}>
+                                            {{ dist.distrito }}
+                                        </option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="departamento_name" name="departamento_name" value="{{ propietario.departamento if propietario else '' }}">
+                    <input type="hidden" id="provincia_name" name="provincia_name" value="{{ propietario.provincia if propietario else '' }}">
+                    <input type="hidden" id="distrito_name" name="distrito_name" value="{{ propietario.distrito if propietario else '' }}">
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label for="direccion">Dirección:</label>
+                        <input type="text" id="direccion" name="direccion" value="{{ propietario.direccion if propietario else form_data.direccion or '' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Botones de Acción #}
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary" form="main-form">
+                <i class="fas fa-save"></i> {% if tractor %}Actualizar{% else %}Agregar{% endif %}
+            </button>
+            <a href="{{ return_url }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Regresar
+            </a>
+        </div>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+{% endblock %}

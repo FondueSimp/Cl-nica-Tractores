@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleRepuestosInsumos.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleMantenimientoForm.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+{% set page_title = "Nuevo Servicio Libre" %}
+<title>{{ page_title }}</title>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='JS/nuevo_servicio_libre.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptRepuestosInsumos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptGastos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mantenimientoFormEnhanced.js') }}"></script>
+<script src="{{ url_for('static', filename='js/collapseCardSections.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+{# Copia la estructura visual de nuevo_mantenimiento, pero editable #}
+<form action="{{ url_for('mantenimientos.nuevo_servicio_libre') }}"
+  method="post"
+  id="mantenimiento-form"
+  data-next-codigo-req-url="{{ url_for('mantenimientos.next_codigo_req') }}"
+  data-api-tractor-por-serie-url="{{ url_for('mantenimientos.api_tractor_por_serie') }}"
+  data-api-tractores-buscar-url="{{ url_for('mantenimientos.api_tractores_buscar') }}"
+  data-export-gastos-base-url="{{ url_for('mantenimientos.exportar_gastos_pdf', mantenimiento_id=0) }}"
+  data-provincias-base-url="{{ url_for('mantenimientos.get_provincias', departamento_id=0) | replace('0','') }}"
+  data-distritos-base-url="{{ url_for('mantenimientos.get_distritos', provincia_id=0) | replace('0','') }}"
+>
+  <div class="maintenance-form-wrapper">
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-tractor"></i>
+        <h2>Información del Equipo</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2-columns">
+          <div class="form-group">
+            <label for="serie">Serie del Equipo:</label>
+            <input type="text" id="serie" name="serie" placeholder="Ej: 123ABC" autocomplete="off">
+            <small style="color:#9ca3af; display:block; margin-top:6px;">Escribe y selecciona: "serie - estado"</small>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Equipo:</label>
+            <input type="text" name="equipo" placeholder="Ej: Tractor">
+          </div>
+          <div class="form-group">
+            <label>Marca:</label>
+            <input type="text" name="marca" placeholder="Ej: John Deere">
+          </div>
+          <div class="form-group">
+            <label>Modelo:</label>
+            <input type="text" name="modelo" placeholder="Ej: 5075E">
+          </div>
+          <div class="form-group">
+            <label>Año:</label>
+            <input type="text" name="ano" placeholder="Ej: 2022">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-user"></i>
+        <h2>Información del Propietario</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2-columns">
+          <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" name="propietario_nombre" placeholder="">
+          </div>
+          <div class="form-group">
+            <label>DNI/RUC:</label>
+            <input type="text" name="propietario_dni" placeholder="">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-map-marker-alt"></i>
+        <h2>Ubicación del Servicio</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-3-columns">
+          <div class="form-group">
+            <label for="id_departamento_servicio">Departamento:</label>
+            <select id="id_departamento_servicio" name="id_departamento_servicio">
+              <option value="">-- Seleccionar Departamento --</option>
+              {% for dep in departamentos %}
+              <option value="{{ dep.idDepartamento }}">{{ dep.departamento }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="id_provincia_servicio">Provincia:</label>
+            <select id="id_provincia_servicio" name="id_provincia_servicio" disabled>
+              <option value="">-- Seleccionar Provincia --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="id_distrito_servicio">Distrito:</label>
+            <select id="id_distrito_servicio" name="id_distrito_servicio" disabled>
+              <option value="">-- Seleccionar Distrito --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="direccion_servicio">Dirección del Servicio:</label>
+          <input type="text" id="direccion_servicio" name="direccion_servicio" value="" placeholder="Dirección completa donde se realizará el servicio">
+        </div>
+        <input type="hidden" id="initial_provincia_id" value="{{ form_data.id_provincia_servicio or '' }}">
+        <input type="hidden" id="initial_distrito_id" value="{{ form_data.id_distrito_servicio or '' }}">
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-wrench"></i>
+        <h2>Datos del Mantenimiento</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2-columns">
+          <div class="form-group">
+            <label>Código REQ (automático):</label>
+            <input id="codigo-req-preview" type="text" value="{{ codigo_req_preview }}" readonly>
+            <small style="color:#6b7280;">Valor mostrado es tentativo hasta guardar.</small>
+          </div>
+          <div class="form-group">
+            <label for="ot">Código/OT:</label>
+            <input type="text" id="ot" name="ot" placeholder="Ej: OT-2025-001">
+          </div>
+          <div class="form-group">
+            <label for="requerimiento">Tipo de Servicio: <span class="required">*</span></label>
+            <select id="requerimiento" name="requerimiento" required>
+              <option value="" disabled selected>-- Seleccionar Tipo --</option>
+              {% set tipos_requerimiento = ['PDI', 'Preparación', 'Entrega Técnica', 'Mantenimiento Preventivo','Mantenimiento Correctivo', 'Reparación', 'Reparación Garantía', 'Garantía'] %}
+              {% for tipo in tipos_requerimiento %}
+              <option value="{{ tipo }}">{{ tipo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="horometro">Horómetro (horas):</label>
+            <input type="number" id="horometro" name="horometro" step="0.1" min="0" placeholder="Ej: 1250.5">
+          </div>
+          <div class="form-group">
+            <label for="estado">Estado: <span class="required">*</span></label>
+            <select id="estado" name="estado" required>
+              <option value="" disabled selected>-- Seleccionar Estado --</option>
+              <option value="Asignado">🔵 Asignado</option>
+              <option value="Pendiente">🟡 Pendiente</option>
+              <option value="En Curso">🟠 En Curso</option>
+              <option value="Completado">🟢 Completado</option>
+              <option value="Cancelado">🔴 Cancelado</option>
+            </select>
+          </div>
+        </div>
+        <div class="date-time-section">
+          <h4><i class="fas fa-calendar-alt"></i> Programación de Fechas y Horarios</h4>
+          <div class="grid-4-columns">
+            <div class="form-group">
+              <label for="fecha_inicio">Fecha de Inicio:</label>
+              <input type="date" id="fecha_inicio" name="fecha_inicio" value="">
+            </div>
+            <div class="form-group">
+              <label for="hora_inicio">Hora de Inicio:</label>
+              <input type="time" id="hora_inicio" name="hora_inicio" value="">
+            </div>
+            <div class="form-group">
+              <label for="fecha_fin">Fecha de Fin:</label>
+              <input type="date" id="fecha_fin" name="fecha_fin" value="">
+            </div>
+            <div class="form-group">
+              <label for="hora_fin">Hora de Fin:</label>
+              <input type="time" id="hora_fin" name="hora_fin" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-users"></i>
+        <h2>Personal Asignado</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-3-columns">
+          <div class="form-group">
+            <label for="tecnico_principal_id">Técnico Principal:</label>
+            <select id="tecnico_principal_id" name="tecnico_principal_id">
+              <option value="">-- Seleccionar Técnico --</option>
+              {% for mecanico in mecanicos %}
+              <option value="{{ mecanico.id }}">{{ mecanico.nombre_persona }} ({{ mecanico.nombre_usuario }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ayudante_1_id">Ayudante 1:</label>
+            <select id="ayudante_1_id" name="ayudante_1_id">
+              <option value="">-- No Aplica --</option>
+              {% for mecanico in mecanicos %}
+              <option value="{{ mecanico.id }}">{{ mecanico.nombre_persona }} ({{ mecanico.nombre_usuario }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ayudante_2_id">Ayudante 2:</label>
+            <select id="ayudante_2_id" name="ayudante_2_id">
+              <option value="">-- No Aplica --</option>
+              {% for mecanico in mecanicos %}
+              <option value="{{ mecanico.id }}">{{ mecanico.nombre_persona }} ({{ mecanico.nombre_usuario }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-money-bill-wave"></i>
+        <h2>Gastos Detallados</h2>
+      </div>
+      <div class="card-body">
+        <div id="gastos-container" class="repuestos-container"></div>
+        <div class="add-repuesto-section">
+          <button type="button" class="btn btn-add-repuesto" id="add-gasto">
+            <i class="fas fa-plus"></i> Agregar Gasto
+          </button>
+
+              <button type="button" class="btn btn-primary" id="exportarGastosPdfBtn">
+                <i class="fas fa-file-pdf"></i> Exportar PDF
+              </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-dollar-sign"></i>
+        <h2>Gastos y Facturación</h2>
+      </div>
+      <div class="card-body">
+        <div class="subsection">
+          <h4><i class="fas fa-receipt"></i> Gastos del Servicio</h4>
+          <div class="grid-2-columns">
+            <div class="form-group">
+              <label for="codigo_requerimiento">Código Requerimiento:</label>
+              <input type="text" id="codigo_requerimiento" name="codigo_requerimiento" value="">
+            </div>
+            <div class="form-group">
+              <label for="total_viaticos">Total Viáticos:</label>
+              <input type="number" id="total_viaticos" name="total_viaticos" step="0.01" min="0" value="" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label for="total_gastos">Total Gastos (Soles):</label>
+              <input type="number" id="total_gastos" name="total_gastos" step="0.01" min="0" value="" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label for="total_gastosD">Total Gastos (Dólares):</label>
+              <input type="number" id="total_gastosD" name="total_gastosD" step="0.01" min="0" value="" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h4><i class="fas fa-file-invoice-dollar"></i> Datos de Facturación</h4>
+          <div class="grid-3-columns">
+            <div class="form-group">
+              <label for="factura">Número de Factura:</label>
+              <input type="text" id="factura" name="factura" value="" placeholder="F001-00001234">
+            </div>
+            <div class="form-group">
+              <label for="moneda_factura">Moneda:</label>
+              <select id="moneda_factura" name="moneda_factura">
+                <option value="" disabled selected>-- Seleccionar --</option>
+                <option value="Soles">Soles (S/)</option>
+                <option value="Dólares">Dólares ($)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="monto_factura">Monto Total:</label>
+              <input type="number" id="monto_factura" name="monto_factura" step="0.01" min="0" value="" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-cogs"></i>
+        <h2>Repuestos e Insumos</h2>
+      </div>
+      <div class="card-body">
+        <div id="repuestos-container" class="repuestos-container"></div>
+        <div class="add-repuesto-section">
+          <button type="button" class="btn btn-add-repuesto" id="add-repuesto">
+            <i class="fas fa-plus"></i> Agregar Repuesto/Insumo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="card-header">
+        <i class="fas fa-comments"></i>
+        <h2>Observaciones y Comentarios</h2>
+      </div>
+      <div class="card-body">
+        <div class="grid-2-columns">
+          <div class="form-group textarea-group">
+            <label for="observacion_mecanico">Observación del Mecánico:</label>
+            <textarea id="observacion_mecanico" name="observacion_mecanico" rows="4" placeholder="Detalles técnicos, problemas encontrados, trabajos realizados..."></textarea>
+          </div>
+          <div class="form-group textarea-group">
+            <label for="observacion_postventa">Observación de Postventa:</label>
+            <textarea id="observacion_postventa" name="observacion_postventa" rows="4" placeholder="Seguimiento, garantía, próximas acciones..."></textarea>
+          </div>
+          <div class="form-group textarea-group">
+            <label for="recomendaciones">Recomendaciones/Sugerencias:</label>
+            <textarea id="recomendaciones" name="recomendaciones" rows="4" placeholder="Recomendaciones..."></textarea>
+          </div>
+          <div class="form-group textarea-group">
+            <label for="comentario_servicio">Comentarios del Cliente:</label>
+            <textarea id="comentario_servicio" name="comentario_servicio" rows="4" placeholder="Opinión del cliente sobre el servicio realizado..."></textarea>
+          </div>
+        </div>
+        <div class="subsection">
+          <h4><i class="fas fa-star"></i> Calificación del Servicio</h4>
+          <div class="form-group">
+            <label for="calificacion_servicio">Calificación del Cliente:</label>
+            <select id="calificacion_servicio" name="calificacion_servicio" class="rating-select">
+              <option value="" disabled selected>-- Seleccionar Calificación --</option>
+              <option value="Insatisfactorio">Insatisfactorio</option>
+              <option value="Bueno">Bueno</option>
+              <option value="Satisfacorio">Satisfactorio</option>
+              <option value="Excelente">Excelente</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="button-group">
+  <button type="submit" class="btn btn-primary" form="mantenimiento-form">💾 Guardar Servicio</button>
+  <a href="{{ get_back_url('mantenimientos.lista_mantenimientos') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+{# Nota: No se incluye modal local para evitar doble pop-up; base.html maneja los flash modals globalmente. #}
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleNuevoContrato.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="contract-form-container">
+    <header class="contract-form-header">
+        <h1><i class="fas fa-edit"></i> Editar Contrato {{ contrato.codigo }}</h1>
+        <p class="subtitle">Propietario: <strong>{{ contrato.propietario.nombre }}</strong> ({{ contrato.propietario.dni_ruc }})</p>
+    </header>
+
+    <form id="formContratoEdit" method="POST" action="{{ url_for('contratos.editar_contrato', contrato_id=contrato.id) }}">
+        <!-- Sección Código y Moneda -->
+        <section class="contract-section">
+            <h2 class="section-title"><i class="fas fa-hashtag"></i> Datos del Contrato</h2>
+            <div class="contract-form-grid">
+                <div class="contract-field">
+                    <label>Código (Automático)</label>
+                    <input type="text" name="codigo_contrato" value="{{ contrato.codigo }}" readonly>
+                    <small class="helper">Formato: LPYYNN.</small>
+                </div>
+                <div class="contract-field">
+                    <label>Moneda del Contrato <span class="required">*</span></label>
+                    <select name="moneda_contrato" id="monedaContrato" required>
+                        <option value="PEN" {% if contrato.moneda=='PEN' %}selected{% endif %}>PEN - Soles</option>
+                        <option value="USD" {% if contrato.moneda=='USD' %}selected{% endif %}>USD - Dólares</option>
+                    </select>
+                    <small class="helper">Se aplicará a todos los montos.</small>
+                </div>
+                <div class="contract-field">
+                    <label>Asesor Comercial <span class="required">*</span></label>
+                    <select name="asesor_comercial" id="asesor_comercial" required>
+                        <option value="" disabled {% if not contrato.asesor_comercial %}selected{% endif %}>Seleccione un asesor</option>
+                        {% set asesores = [
+                            'Alexander Bonifacio','Alonso Campos','Amelia Galvez','Amelia Salazar','Angela Huarkaya',
+                            'Carlos Torres','Carol Bonifacio','Gabriela Antiporta','Hector Mayta','Julio Hernandez',
+                            'Julio Mamani','Juan Olaya','Leonardo Villaverde','Luis Grimaldo','MIGUEL GERONIMO',
+                            'Miguel Vela','Pareja Magaly','Pedro Santamaria','Ramses Castillo','Sebastian Fernandez',
+                            'Yessina Bonifacio'
+                        ] %}
+                        {% for a in asesores %}
+                        <option value="{{ a }}" {% if contrato.asesor_comercial == a %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Maquinarias -->
+        <section class="contract-section gradient">
+            <h2 class="section-title"><i class="fas fa-tractor"></i> Tractores / Maquinarias</h2>
+            <p class="section-desc">Marca los equipos del contrato y ajusta montos si corresponde.</p>
+            <div id="tractores-lista" class="contract-highlight-box" style="max-height:240px; overflow-y:auto;">
+                {% for t in tractores %}
+                {% set det = detalles_por_tractor.get(t.id) %}
+                <div class="contract-field" style="padding:10px 12px; border:1px solid #e4e9e6; border-radius:12px; background:#fff; margin-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" class="tractor-checkbox" name="tractores" value="{{ t.id }}" data-serie="{{ t.serie }}" {% if det %}checked{% endif %}>
+                        <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <strong style="color:#2c3e50;">{{ t.marca }} {{ t.modelo }}</strong>
+                                <span class="contract-chip">Serie: {{ t.serie }}</span>
+                            </div>
+                            {% if t.descripcion %}
+                            <small class="helper" style="margin:0;">{{ t.descripcion }}</small>
+                            {% endif %}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="contract-chip" data-chip>—</span>
+                            <input type="number" class="monto-tractor" name="monto_{{ t.id }}" placeholder="Monto" min="0" step="0.01" {% if not det %}disabled{% endif %} style="max-width:140px;" value="{{ det.monto if det else '' }}">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Sección Montos -->
+        <section class="contract-section">
+            <h2 class="section-title"><i class="fas fa-coins"></i> Montos y Cálculos</h2>
+            <div class="contract-form-grid">
+                <div class="contract-field">
+                    <label>Total Deuda (<span id="lblMon1">{{ contrato.moneda }}</span>)</label>
+                    <input type="text" id="totalDeuda" name="total_deuda" readonly value="{{ contrato.total_deuda }}">
+                </div>
+                <div class="contract-field">
+                    <label>Adelantado (<span id="lblMon2">{{ contrato.moneda }}</span>)</label>
+                    <input type="number" id="adelantado" name="adelantado" min="0" step="0.01" value="{{ contrato.adelantado or 0 }}">
+                </div>
+                <div class="contract-field">
+                    <label>Monto Final (<span id="lblMon3">{{ contrato.moneda }}</span>)</label>
+                    <input type="text" id="montoFinal" name="monto_final" readonly value="{{ contrato.monto_final }}">
+                </div>
+                <div class="contract-field">
+                    <label>Interés (Referencia) (<span id="lblMon4">{{ contrato.moneda }}</span>)</label>
+                    <input type="number" id="interes" name="interes" min="0" step="0.01" value="{{ contrato.interes or 0 }}">
+                </div>
+                <div class="contract-field">
+                    <label>Monto Total a Pagar (<span id="lblMon5">{{ contrato.moneda }}</span>)</label>
+                    <input type="text" id="montoTotalPagar" name="monto_total_pagar" readonly value="{{ contrato.monto_total_pagar }}">
+                </div>
+            </div>
+        </section>
+
+        <!-- Botones -->
+        <div class="contract-button-group">
+            <button type="submit" class="btn-contrato"><i class="fas fa-save"></i> Guardar Cambios</button>
+            <a href="{{ url_for('contratos.lista_contratos') }}" class="btn-contrato secondary"><i class="fas fa-times"></i> Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Activar/desactivar campo monto según selección
+document.querySelectorAll('.tractor-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+        const monto = cb.parentElement.querySelector('.monto-tractor');
+        monto.disabled = !cb.checked;
+        if (!cb.checked) monto.value = '';
+        calcularTotales();
+        aplicarMonedaUI();
+    });
+});
+
+// Recalculo dinámico
+document.querySelectorAll('.monto-tractor, #adelantado, #interes').forEach(inp => {
+    inp.addEventListener('input', () => { calcularTotales(); });
+});
+
+// Moneda UI
+const monedaSel = document.getElementById('monedaContrato');
+const lbls = ['#lblMon1','#lblMon2','#lblMon3','#lblMon4','#lblMon5'].map(s=>document.querySelector(s));
+function aplicarMonedaUI(){
+    const m = monedaSel ? monedaSel.value : '{{ contrato.moneda }}';
+    lbls.forEach(l=>{ if(l) l.textContent = m; });
+    document.querySelectorAll('[data-chip]').forEach(ch=> ch.textContent = m);
+}
+if (monedaSel) monedaSel.addEventListener('change', aplicarMonedaUI);
+aplicarMonedaUI();
+
+function calcularTotales() {
+    let totalDeuda = 0;
+    document.querySelectorAll('.tractor-checkbox').forEach(cb => {
+        if (cb.checked) {
+            const monto = parseFloat(cb.parentElement.querySelector('.monto-tractor').value) || 0;
+            totalDeuda += monto;
+        }
+    });
+    const totalDeudaEl = document.getElementById('totalDeuda');
+    if (totalDeudaEl) totalDeudaEl.value = totalDeuda.toFixed(2);
+
+    const adelantado = parseFloat(document.getElementById('adelantado').value) || 0;
+    const montoFinal = totalDeuda - adelantado;
+    document.getElementById('montoFinal').value = montoFinal.toFixed(2);
+
+    // El interés se guarda como referencia, pero no afecta el total.
+    const montoTotalPagar = montoFinal;
+    document.getElementById('montoTotalPagar').value = montoTotalPagar.toFixed(2);
+}
+
+// Inicial
+calcularTotales();
+</script>
+{% endblock %}

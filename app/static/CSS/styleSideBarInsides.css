@@ -1,0 +1,234 @@
+/* General page container and layout */
+.tractor-dashboard {
+    padding: 20px;
+    background-color: #f0f2f5;
+    border-radius: 8px;
+    /* ✅ CLAVE: Asegura que el dashboard no se comprima demasiado */
+    width: 100%; 
+    max-width: none; /* Permitir que use todo el ancho disponible */
+    box-sizing: border-box;
+    /* No overflow-x: hidden aquí */
+}
+
+/* Header and "New Tractor" button */
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-title {
+    font-size: 2em;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+/* Search and filter controls */
+.search-and-filter-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.search-bar {
+    position: relative;
+    flex: 2;
+    min-width: 450px;
+    max-width: 600px;
+}
+
+
+.search-bar input {
+    width: 100%;
+    padding: 10px 10px 10px 40px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    box-sizing: border-box;
+}
+
+.search-bar i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+}
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.date-input-group {
+    position: relative;
+}
+
+.date-input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+}
+
+/* Button styles */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #105a4a;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-tertiary {
+    background-color: #28a745;
+    color: white;
+}
+
+/* -------------------------------------- */
+/* 🚀 SECCIÓN DE CORRECCIÓN DE LA TABLA 🚀 */
+/* -------------------------------------- */
+
+/* Contenedor que forzará el scroll horizontal */
+.table-container {
+    overflow-x: auto; /* ✅ Permite el scroll horizontal */
+    width: 100%; /* Ocupa el ancho disponible */
+    box-sizing: border-box;
+    /* Sin restricciones adicionales */
+}
+
+/* La tabla debe crecer lo que necesite, pero no menos del 100% */
+.tractor-table {
+    /* width: 100% solo si no hay scroll, si no, usa min-width */
+    min-width: 100%;
+    width: max-content; /* CAMBIADO: Permite que la tabla se ajuste al contenido */
+    border-collapse: collapse;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tractor-table th {
+    background-color: #105a4a;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-size: 0.9em;
+    border: 1px solid #0a362d;
+    white-space: nowrap; /* Mantiene los encabezados en una sola línea */
+}
+
+.tractor-table td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+    white-space: nowrap; /* ✅ Sugerido: Evita que el texto de las celdas se envuelva, forzando el ancho de columna y el scroll. */
+}
+
+.tractor-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+/* -------------------------------------- */
+/* 🖥️ SECCIÓN DE CORRECCIÓN DE LAYOUT 🖥️ */
+/* -------------------------------------- */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    /* Removemos display flex y relacionados ya que los maneja styleSideBar.css */
+    min-height: 100vh;
+    /* El overflow lo maneja el nuevo sistema de sidebar */
+}
+
+.main-container {
+    display: flex;
+    flex: 1; 
+}
+
+/* REMOVIDO: Estilos de sidebar ya que se manejan en styleSideBar.css */
+
+
+.tractor-table tbody tr {
+    cursor: pointer; 
+    transition: background-color 0.3s ease; 
+}
+
+.tractor-table tbody tr:hover {
+    background-color: #6af7d8; 
+}
+
+.pagination {
+    margin-top: 20px;
+}
+
+/* ========================================
+   COMPATIBILIDAD CON NUEVO SIDEBAR
+   ======================================== */
+
+/* Ajustes específicos para las páginas de tablas */
+.content .tractor-dashboard {
+    margin: 0; /* Sin margen adicional */
+    padding: 20px; /* Mantener padding interno */
+    max-width: none; /* Permitir todo el ancho */
+    width: 100%;
+}
+
+/* Asegurar que las tablas respondan correctamente */
+@media (max-width: 768px) {
+    .tractor-dashboard {
+        padding: 10px;
+    }
+    
+    .search-bar {
+        min-width: 250px;
+        flex: 1;
+    }
+    
+    .search-and-filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-controls {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    /* La tabla mantendrá su scroll horizontal */
+    .table-container {
+        margin: 0 -10px; /* Compensar padding en móvil */
+    }
+}
+
+/* Accesibilidad: si el usuario prefiere reducir movimiento, aseguramos visibilidad */
+@media (prefers-reduced-motion: reduce) {
+    .content,
+    .content * {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        -webkit-text-fill-color: inherit !important;
+    }
+}

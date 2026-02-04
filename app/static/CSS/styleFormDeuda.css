@@ -1,0 +1,634 @@
+/* ================================================= */
+/* FORMULARIO MODERNO DE DEUDA                       */
+/* ================================================= */
+
+.form-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header del formulario */
+.form-title {
+    text-align: center;
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #105a4a;
+    margin: 0 0 40px 0;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #105a4a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    letter-spacing: -0.5px;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+.form-title i {
+    font-size: 1em;
+    color: #105a4a;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Formulario principal */
+#deudaForm {
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Grupos de formulario */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.95em;
+    letter-spacing: 0.3px;
+}
+
+.form-group label i {
+    color: #105a4a;
+    font-size: 1em;
+}
+
+/* Indicador de campo requerido */
+.required::after {
+    content: " *";
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+/* Inputs y selects */
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="date"],
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1em;
+    color: #2c3e50;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23105a4a' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 45px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #105a4a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    animation: focusPulse 0.3s ease-out;
+}
+
+@keyframes focusPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 90, 74, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    }
+}
+
+.form-group input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+    background-color: #e8e8e8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Lista de pendientes a refinanciar (checkboxes) */
+.refinanciar-list {
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    background-color: #fafafa;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.refinanciar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.refinanciar-item:hover {
+    background-color: #f0f7f5;
+}
+
+.refinanciar-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Fila de formulario */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* Contenedor de deudas múltiples */
+#deudas-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+/* Item de deuda individual */
+.deuda-item {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(16, 90, 74, 0.08);
+    padding: 30px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    border: 1px solid #e8f5e9;
+    position: relative;
+    animation: fadeInSlide 0.4s ease-out;
+}
+
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.deuda-item:hover {
+    box-shadow: 0 8px 30px rgba(16, 90, 74, 0.12);
+    transform: translateY(-2px);
+}
+
+/* Header de cada deuda */
+.deuda-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e8f5e9;
+}
+
+.deuda-header h3 {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #105a4a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.deuda-header h3::before {
+    content: "💰";
+    font-size: 1.2em;
+}
+
+/* Botón eliminar deuda */
+.btn-eliminar-deuda,
+.btn-remove-deuda {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 10px rgba(231, 76, 60, 0.3);
+}
+
+.btn-eliminar-deuda:hover,
+.btn-remove-deuda:hover {
+    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-eliminar-deuda:active,
+.btn-remove-deuda:active {
+    transform: translateY(0);
+}
+
+/* Acciones del formulario */
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+/* Botón primario */
+.btn-primary,
+.btn.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #105a4a 0%, #0d4a3c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.3);
+    text-decoration: none;
+}
+
+.btn-primary:hover,
+.btn.btn-primary:hover {
+    background: linear-gradient(135deg, #0d4a3c 0%, #0a3a2f 100%);
+    box-shadow: 0 6px 20px rgba(16, 90, 74, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-primary:active,
+.btn.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(16, 90, 74, 0.3);
+}
+
+.btn-primary i,
+.btn.btn-primary i {
+    font-size: 1.1em;
+}
+
+/* Botón secundario */
+.btn-secondary,
+.btn.btn-secondary,
+a.btn.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background-color: #ffffff;
+    color: #105a4a;
+    border: 2px solid #105a4a;
+    border-radius: 12px;
+    font-size: 1.05em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-secondary:hover,
+.btn.btn-secondary:hover,
+a.btn.btn-secondary:hover {
+    background-color: #105a4a;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active,
+.btn.btn-secondary:active,
+a.btn.btn-secondary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary i,
+.btn.btn-secondary i,
+a.btn.btn-secondary i {
+    font-size: 1.1em;
+}
+
+/* Estados de validación */
+.form-group input:invalid:not(:placeholder-shown) {
+    border-color: #e74c3c;
+}
+
+.form-group input:valid:not(:placeholder-shown) {
+    border-color: #27ae60;
+}
+
+/* ================================================= */
+/* MODALES DE MENSAJES                               */
+/* ================================================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 35px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: slideDown 0.3s ease-out;
+    position: relative;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.close-button {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close-button:hover {
+    color: #333;
+}
+
+.modal-title {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.modal-message {
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #555;
+}
+
+.success-modal .modal-title {
+    color: #27ae60;
+}
+
+.error-modal .modal-title {
+    color: #e74c3c;
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+}
+
+.modal-button {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#accept-button-success {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+}
+
+#accept-button-success:hover {
+    background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+    transform: translateY(-2px);
+}
+
+#accept-button-error {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+}
+
+#accept-button-error:hover {
+    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    transform: translateY(-2px);
+}
+
+/* ================================================= */
+/* RESPONSIVE DESIGN                                 */
+/* ================================================= */
+
+@media (max-width: 768px) {
+    .form-container {
+        padding: 0 15px;
+        margin: 20px auto;
+    }
+    
+    .form-title {
+        font-size: 1.8em;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .deuda-item {
+        padding: 20px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-primary,
+    .btn-secondary,
+    .btn.btn-primary,
+    .btn.btn-secondary,
+    a.btn.btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .deuda-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .btn-eliminar-deuda,
+    .btn-remove-deuda {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-title {
+        font-size: 1.5em;
+    }
+    
+    .deuda-header h3 {
+        font-size: 1.2em;
+    }
+    
+    .modal-content {
+        padding: 25px;
+    }
+    
+    .modal-title {
+        font-size: 1.5em;
+    }
+}
+
+/* ================================================= */
+/* ANIMACIONES Y EFECTOS ADICIONALES                 */
+/* ================================================= */
+
+/* Loader para el botón de submit */
+.btn-primary.loading,
+.btn.btn-primary.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-primary.loading::after,
+.btn.btn-primary.loading::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ffffff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Efecto de entrada para nuevas deudas agregadas */
+.deuda-item.nueva {
+    animation: bounceIn 0.5s ease-out;
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Transición suave para campos condicionales */
+.form-group[style*="display:none"] {
+    display: none !important;
+}
+
+.form-group {
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+}
+

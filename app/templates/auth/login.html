@@ -1,0 +1,68 @@
+{% extends "base_login.html" %}
+
+{% block content %}
+    <div class="login-container" role="main">
+        <div class="login-logos" aria-hidden="true">
+            <img class="login-logo" src="{{ url_for('static', filename='Images/logo-orbes-largo.png') }}" alt="">
+            <img class="login-logo" src="{{ url_for('static', filename='Images/lovol-peru.png') }}" alt="">
+        </div>
+
+        <div class="login-title">
+            <div class="login-title-row">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <h1>Portal Clínica de Tractores</h1>
+            </div>
+            <p class="login-subtitle">Acceso exclusivo para usuarios autorizados</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form class="login-form" action="" method="post" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="field">
+                <label for="{{ form.nombre_usuario.id }}">{{ form.nombre_usuario.label.text }}</label>
+                {{ form.nombre_usuario(class_='auth-input', placeholder='OA00XX', autocomplete='username') }}
+                {% for error in form.nombre_usuario.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.contraseña.id }}">{{ form.contraseña.label.text }}</label>
+                <div class="password-wrap">
+                    {{ form.contraseña(class_='auth-input', placeholder='••••••••', autocomplete='current-password') }}
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        aria-label="Mostrar u ocultar contraseña"
+                        data-toggle="password"
+                        data-target="{{ form.contraseña.id }}"
+                    >
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                {% for error in form.contraseña.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class_='auth-submit') }}
+        </form>
+
+        <div class="login-footer">
+            <p class="help">¿No tienes acceso? Contacta a tu administrador</p>
+            <div class="trust" aria-hidden="true">
+                <span><i class="bi bi-lock-fill"></i> Conexión segura</span>
+                <span class="dot">•</span>
+                <span><i class="bi bi-patch-check-fill"></i> Usuarios verificados</span>
+            </div>
+        </div>
+    </div>
+{% endblock %}

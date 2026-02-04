@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/historial_mantenimientos_inline.css') }}">
+{% endblock %}
+
+{% block content %}
+    <div class="historial-container">
+        
+        {# Sección de Encabezado #}
+        <div class="page-header">
+            <h1><i class="fas fa-history"></i> Historial de Servicios</h1>
+            <a href="{{ url_for('mantenimientos.nuevo_mantenimiento', serie=tractor.serie, next=request.url) }}" class="btn btn-primary btn-add-service">
+                <i class="fas fa-plus"></i> Agregar Servicio
+            </a>
+        </div>
+
+        {# Tarjeta de Información del Tractor #}
+        <div class="tractor-info-card">
+            <div class="tractor-title">
+                <h2>
+                    <i class="fas fa-tractor"></i> 
+                    Tractor: <strong>{{ tractor.equipo }}</strong> (Serie: <strong>{{ tractor.serie }}</strong>)
+                </h2>
+                <a href="{{ get_back_url('tractores', current_source) }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            {# Detalles del Tractor en Grid #}
+            <div class="detalles-grid">
+                <div class="detalle-item">
+                    <label><i class="fas fa-tag"></i> Marca</label>
+                    <div class="value">{{ tractor.marca }}</div>
+                </div>
+                <div class="detalle-item">
+                    <label><i class="fas fa-cog"></i> Modelo</label>
+                    <div class="value">{{ tractor.modelo }}</div>
+                </div>
+                <div class="detalle-item">
+                    <label><i class="fas fa-engine"></i> Motor Serie</label>
+                    <div class="value">{{ tractor.motor_serie }}</div>
+                </div>
+                {% if tractor.propietario %}
+                <div class="detalle-item">
+                    <label><i class="fas fa-user"></i> Propietario</label>
+                    <div class="value">{{ tractor.propietario.nombre }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {# Tabs Servicios / Llamadas #}
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="servicios"><i class="fas fa-clipboard-list"></i> Registros de Servicios</button>
+            <button class="tab-btn" data-tab="llamadas"><i class="fas fa-phone"></i> Llamadas CRM</button>
+        </div>
+
+        {# Sección de Servicios #}
+        <div class="servicios-section tab-content panel-card appear" id="tab-servicios">
+            <div class="servicios-header">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>Registros de Servicios</h3>
+            </div>
+            
+            {% if historial.items %}
+            <div class="table-wrapper">
+                <table class="historial-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> OT</th>
+                            <th><i class="fas fa-barcode"></i> Código</th>
+                            <th><i class="fas fa-tools"></i> Servicio</th>
+                            <th><i class="fas fa-flag"></i> Estado</th>
+                            <th><i class="fas fa-clock"></i> Horómetro</th>
+                            <th><i class="fas fa-user-hard-hat"></i> Técnico</th>
+                            <th><i class="fas fa-calendar-alt"></i> Inicio</th>
+                            <th><i class="fas fa-dollar-sign"></i> Gastos</th>
+                            <th><i class="fas fa-cog"></i> Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mant in historial.items %}
+                        <tr>
+                            <td><strong>{{ mant.OT | default('-') }}</strong></td>
+                            <td>
+                                {% if mant.codigo_req %}
+                                    {{ mant.codigo_req }}
+                                {% elif mant.fecha_creacion %}
+                                    REQ{{ mant.fecha_creacion.strftime('%y') }}{{ '%02d' % mant.id }}
+                                {% else %}
+                                    REQ{{ '%02d' % mant.id }}
+                                {% endif %}
+                            </td>
+                            <td>{{ mant.requerimiento | truncate(50, True) | default('-') }}</td>
+                            <td>
+                                {% set status_class = 'status-' + mant.estado.replace(' ', '') %}
+                                <span class="status-tag {{ status_class }}">{{ mant.estado | default('N/A') }}</span>
+                            </td>
+                            <td>{{ mant.horometro | default('N/A') }} hrs</td>
+                            <td>{{ mant.tecnico_principal.nombre_usuario | default('N/A') }}</td>
+                            <td>{{ mant.fecha_inicio.strftime('%d/%m/%Y') if mant.fecha_inicio else 'N/A' }}</td>
+                            <td><strong>S/ {{ "%.2f" | format(mant.total_gastos) if mant.total_gastos is not none else '0.00' }}</strong></td>
+                            <td class="text-center">
+                                <a href="{{ url_for('mantenimientos.editar_mantenimiento', id_mantenimiento=mant.id, next=request.url) }}" 
+                                   class="btn btn-sm btn-primary" title="Ver Detalles/Editar">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert-info">
+                <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                No se encontraron registros de servicios para este tractor.
+            </div>
+            {% endif %}
+            
+            {# Paginación #}
+            {% if historial.pages > 1 %}
+            <div class="pagination">
+                {% set query_params = {'serie': tractor.serie, 'source': current_source} %}
+                
+                {# Botón Anterior #}
+                {% if historial.has_prev %}
+                <a href="{{ url_for('mantenimientos.ver_historial', page=historial.prev_num, **query_params) }}" class="btn btn-secondary">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </a>
+                {% else %}
+                <span class="btn btn-secondary disabled">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </span>
+                {% endif %}
+
+                {# Numeración de páginas #}
+                {% for page_num in historial.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if historial.page == page_num %}
+                        <a class="btn btn-primary active" href="{{ url_for('mantenimientos.ver_historial', page=page_num, **query_params) }}">{{ page_num }}</a>
+                        {% else %}
+                        <a class="btn btn-secondary" href="{{ url_for('mantenimientos.ver_historial', page=page_num, **query_params) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {# Botón Siguiente #}
+                {% if historial.has_next %}
+                <a href="{{ url_for('mantenimientos.ver_historial', page=historial.next_num, **query_params) }}" class="btn btn-secondary">
+                    Siguiente <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="btn btn-secondary disabled">
+                    Siguiente <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        {# Sección de Llamadas CRM #}
+        <div class="llamadas-section tab-content panel-card appear hidden" id="tab-llamadas">
+            <div class="servicios-header">
+                <i class="fas fa-phone"></i>
+                <h3>Llamadas del Equipo (Serie {{ tractor.serie }})</h3>
+            </div>
+            {% if llamadas %}
+            <div class="table-wrapper">
+                <table class="historial-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> Código</th>
+                            <th><i class="fas fa-phone"></i> Tipo</th>
+                            <th><i class="fas fa-user"></i> Cliente</th>
+                            <th><i class="fas fa-user-tie"></i> Asesor</th>
+                            <th><i class="fas fa-calendar-alt"></i> Fecha</th>
+                            <th><i class="fas fa-flag"></i> Estado</th>
+                            <th><i class="fas fa-cog"></i> Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for call in llamadas %}
+                        <tr class="row-link" data-url="{{ url_for('llamadas.detalle_llamada', id=call.id, next=request.url) }}" style="cursor:pointer;">
+                            <td><strong>{{ call.codigo or call.id }}</strong></td>
+                            <td>{{ call.tipo }}</td>
+                            <td>{{ call.nombre or '-' }}</td>
+                            <td>{{ call.asesor.nombre_persona if call.asesor else '-' }}</td>
+                            <td>{{ call.fecha_creacion.strftime('%d/%m/%Y %H:%M') if call.fecha_creacion else '-' }}</td>
+                            <td>
+                                {% set status_class = 'status-' + call.estado.replace(' ', '') %}
+                                <span class="status-tag {{ status_class }}">{{ call.estado }}</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('llamadas.detalle_llamada', id=call.id, next=request.url) }}" class="btn btn-sm btn-primary" title="Ver Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert-info">
+                <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                No hay llamadas registradas para este equipo.
+            </div>
+            {% endif %}
+        </div>
+        
+    </div>
+
+        <script src="{{ url_for('static', filename='JS/historialMantenimientos.js') }}"></script>
+        <script src="{{ url_for('static', filename='JS/historial_mantenimientos_inline.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleTractores.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="tractor-dashboard">
+    <div class="header-and-search-section">
+        <div class="header-section">
+            <h1 class="page-title">
+                <i class="fas fa-money-check-alt"></i> 
+                Pagos de la Deuda: {{ deuda.tipo }}
+                {% if deuda.numero %}({{ deuda.numero }}){% endif %}
+            </h1>
+            <div style="display: flex; gap: 10px;">
+                {% if deuda.contrato %}
+                <a href="{{ url_for('contratos.ver_contrato', contrato_id=deuda.contrato.id, next=request.url) }}" class="btn btn-secondary">
+                    <i class="fas fa-file-contract"></i> Ver Contrato
+                </a>
+                {% endif %}
+                {% if deuda.estado_deuda != 'Cancelado' and deuda.saldo_pendiente > 0 %}
+                <a href="{{ url_for('pagos.nuevo_pago', deuda_id=deuda.id, next=request.url) }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Registrar Pago
+                </a>
+                {% endif %}
+                <a href="{{ back_url }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de la Deuda -->
+    <div class="info-card-deuda">
+        <div class="info-header">
+            <div class="info-title-section">
+                <i class="fas fa-file-invoice-dollar info-icon"></i>
+                <h3>Información de la Deuda</h3>
+            </div>
+            <div class="info-badges">
+                {% if deuda.estado_deuda == 'Cancelado' %}
+                    <span class="badge-status badge-status-success">
+                        <i class="fas fa-check-circle"></i> {{ deuda.estado_deuda }}
+                    </span>
+                {% elif deuda.estado_deuda == 'Refinanciado' %}
+                    <span class="badge-status badge-status-info">
+                        <i class="fas fa-sync-alt"></i> {{ deuda.estado_deuda }}
+                    </span>
+                {% else %}
+                    <span class="badge-status badge-status-danger">
+                        <i class="fas fa-exclamation-circle"></i> {{ deuda.estado_deuda }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-main-grid">
+            <!-- Columna 1: Información del Tractor -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-tractor"></i> Datos de la Maquinaria
+                </div>
+                {% if deuda.tractor %}
+                    <div class="info-item">
+                        <span class="info-label">Serie:</span>
+                        <span class="info-value">{{ deuda.tractor.serie }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Marca/Modelo:</span>
+                        <span class="info-value">{{ deuda.tractor.marca }} {{ deuda.tractor.modelo }}</span>
+                    </div>
+                {% else %}
+                    <div class="info-item">
+                        <span class="info-label">Maquinaria:</span>
+                        <span class="info-value">—</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna 2: Información de la Deuda -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-file-alt"></i> Detalles de la Deuda
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tipo:</span>
+                    <span class="info-value">{{ deuda.tipo }}</span>
+                </div>
+                {% if deuda.numero %}
+                <div class="info-item">
+                    <span class="info-label">Número:</span>
+                    <span class="info-value">{{ deuda.numero }}</span>
+                </div>
+                {% endif %}
+                {% if deuda.fecha_vencimiento %}
+                <div class="info-item">
+                    <span class="info-label">Vencimiento:</span>
+                    <span class="info-value">{{ deuda.fecha_vencimiento.strftime('%d/%m/%Y') }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna 3: Montos Financieros -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-calculator"></i> Resumen Financiero
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Monto Original:</span>
+                    <span class="info-value">{{ deuda.monto | format_number }} {{ deuda.moneda }}</span>
+                </div>
+                {% if deuda.interes and deuda.interes > 0 %}
+                <div class="info-item">
+                    <span class="info-label">Interés (Referencia):</span>
+                    <span class="info-value">{{ deuda.interes | format_number }} {{ deuda.moneda }}</span>
+                </div>
+                {% endif %}
+                <div class="info-item highlight-item">
+                    <span class="info-label">Monto Total:</span>
+                    <span class="info-value monto-total-highlight">
+                        {{ deuda.monto_total | format_number }} {{ deuda.moneda }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Balance y Progreso -->
+        <div class="balance-section">
+            <div class="balance-grid">
+                <div class="balance-card balance-success">
+                    <div class="balance-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="balance-content">
+                        <span class="balance-label">Total Pagado</span>
+                        <span class="balance-amount">{{ deuda.total_pagado | format_number }} {{ deuda.moneda }}</span>
+                    </div>
+                </div>
+
+                {% if deuda.total_descuento and deuda.total_descuento > 0 %}
+                <div class="balance-card balance-success">
+                    <div class="balance-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="balance-content">
+                        <span class="balance-label">Total Descuento</span>
+                        <span class="balance-amount">{{ deuda.total_descuento | format_number }} {{ deuda.moneda }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="balance-card {% if deuda.saldo_pendiente <= 0 %}balance-success{% else %}balance-danger{% endif %}">
+                    <div class="balance-icon">
+                        <i class="fas {% if deuda.saldo_pendiente <= 0 %}fa-check-double{% else %}fa-exclamation-triangle{% endif %}"></i>
+                    </div>
+                    <div class="balance-content">
+                        <span class="balance-label">Saldo Pendiente</span>
+                        {% if deuda.saldo_pendiente <= 0 %}
+                            <span class="balance-amount">PAGADO</span>
+                            {% if deuda.saldo_pendiente < 0 %}
+                                <small class="balance-note">Sobrepago: {{ (deuda.saldo_pendiente * -1) | format_number }} {{ deuda.moneda }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span class="balance-amount">{{ deuda.saldo_pendiente | format_number }} {{ deuda.moneda }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de progreso mejorada -->
+            {% if deuda.monto_total > 0 %}
+            {% set total_aplicado = deuda.total_pagado + (deuda.total_descuento if deuda.total_descuento else 0) %}
+            {% set porcentaje_pagado = (total_aplicado / deuda.monto_total * 100) %}
+            {% set porcentaje_capped = porcentaje_pagado if porcentaje_pagado <= 100 else 100 %}
+            {% set porcentaje_texto = "%.0f"|format(porcentaje_pagado) %}
+            <div class="progress-section-enhanced">
+                <div class="progress-header-enhanced">
+                    <div class="progress-title">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>Progreso de Pagos</strong>
+                    </div>
+                    <span class="progress-percentage-enhanced">{{ "%.1f"|format(porcentaje_pagado) }}%</span>
+                </div>
+                <div class="progress-bar-container-enhanced">
+                    {% if porcentaje_pagado >= 100 %}
+                        <div class="progress-bar-enhanced progress-success" data-width="{{ porcentaje_capped }}">
+                            <span class="progress-text">{{ porcentaje_texto }}%</span>
+                        </div>
+                    {% elif porcentaje_pagado >= 50 %}
+                        <div class="progress-bar-enhanced progress-warning" data-width="{{ porcentaje_capped }}">
+                            {% if porcentaje_pagado >= 20 %}<span class="progress-text">{{ porcentaje_texto }}%</span>{% endif %}
+                        </div>
+                    {% else %}
+                        <div class="progress-bar-enhanced progress-danger" data-width="{{ porcentaje_capped }}">
+                            {% if porcentaje_pagado >= 20 %}<span class="progress-text">{{ porcentaje_texto }}%</span>{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="progress-labels">
+                    <span class="progress-label-start">S/ 0.00</span>
+                    <span class="progress-label-end">S/ {{ deuda.monto_total | format_number }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-container">
+            {% if pagos.items %}
+            <div class="table-container">
+                <table class="tractor-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Fecha Pago</th>
+                            <th>Monto</th>
+                            <th>Moneda</th>
+                            <th>Tipo Cambio</th>
+                            <th>Monto Convertido</th>
+                            <th>Descuento</th>
+                            <th>Motivo</th>
+                            <th>Tipo de Pago</th>
+                            <th>Banco</th>
+                            <th>Nº Operación</th>
+                            <th>Observaciones</th>
+                            <th>Fecha Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in pagos.items %}
+                        <tr data-id="{{ pago.id }}">
+                            <td class="actions-column">
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('pagos.editar_pago', pago_id=pago.id, next=request.url) }}" 
+                                       class="btn-action btn-secondary" title="Editar Pago"> 
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    {% if current_user.is_authenticated and current_user.rol and current_user.rol.nombre in ['admin', 'gerente', 'asesor', 'cobranza'] %}
+                                    <form action="{{ url_for('pagos.eliminar_pago', pago_id=pago.id) }}" 
+                                          method="POST" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('¿Estás seguro de que deseas eliminar este pago?');">
+                                        <button type="submit" class="btn-action btn-danger" title="Eliminar Pago">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ pago.fecha_pago.strftime('%d/%m/%Y') if pago.fecha_pago else 'N/A' }}</td>
+                            <td style="text-align: right; font-weight: bold; color: #28a745;">
+                                {{ pago.monto | format_number if pago.monto else '0.00' }}
+                            </td>
+                            <td>{{ pago.moneda }}</td>
+                            <td style="text-align: center;">
+                                {% if pago.tipo_cambio %}
+                                    {{ "%.4f"|format(pago.tipo_cambio) }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: bold;">
+                                {% if pago.es_pago_con_conversion %}
+                                    <span style="color: #17a2b8;" title="{{ pago.descripcion_conversion }}">
+                                        {{ pago.monto_convertido | format_number }} {{ deuda.moneda }}
+                                    </span>
+                                {% else %}
+                                    {{ pago.monto_convertido | format_number }} {{ pago.moneda }}
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                {% if pago.descuento_monto and pago.descuento_monto > 0 %}
+                                    <span style="color: #17a2b8; font-weight: bold;">{{ pago.descuento_monto | format_number }} {{ deuda.moneda }}</span>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>{{ pago.descuento_motivo if pago.descuento_motivo else 'N/A' }}</td>
+                            <td>
+                                {% set tipo_pago_norm = 'BANCOS' if pago.tipo_pago in ['BANCOS', 'Transferencia'] else ('YAPE' if pago.tipo_pago in ['YAPE', 'Yape'] else ('EFECTIVO' if pago.tipo_pago in ['EFECTIVO', 'Efectivo'] else ('CHEQUE' if pago.tipo_pago in ['CHEQUE', 'Cheque'] else pago.tipo_pago))) %}
+                                <span class="badge {% if tipo_pago_norm == 'EFECTIVO' %}badge-success{% elif tipo_pago_norm == 'BANCOS' %}badge-primary{% elif tipo_pago_norm == 'CHEQUE' %}badge-warning{% else %}badge-info{% endif %}">
+                                    {% if tipo_pago_norm == 'BANCOS' %}
+                                        <i class="fas fa-university"></i>
+                                    {% elif tipo_pago_norm == 'EFECTIVO' %}
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    {% elif tipo_pago_norm == 'CHEQUE' %}
+                                        <i class="fas fa-money-check"></i>
+                                    {% else %}
+                                        <i class="fas fa-credit-card"></i>
+                                    {% endif %}
+                                    {{ tipo_pago_norm }}
+                                </span>
+                            </td>
+                            <td>{{ pago.banco if pago.banco else 'N/A' }}</td>
+                            <td>{{ pago.nr_operacion if pago.nr_operacion else 'N/A' }}</td>
+                            <td>
+                                {% if pago.observaciones %}
+                                    <span title="{{ pago.observaciones }}">
+                                        {% if pago.observaciones|length > 30 %}
+                                            {{ pago.observaciones[:30] }}...
+                                        {% else %}
+                                            {{ pago.observaciones }}
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>{{ pago.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pago.fecha_creacion else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tfoot-totales">
+                            <td colspan="2">TOTALES:</td>
+                            <td class="total-monto">
+                                {{ (pagos.items | map(attribute='monto') | sum) | format_number }}
+                            </td>
+                            <td>{{ deuda.moneda }}</td>
+                            <td colspan="9">
+                                <div class="tfoot-info">
+                                    <span>Saldo Pendiente: 
+                                        {% if deuda.saldo_pendiente <= 0 %}
+                                            <span class="saldo-cero">
+                                                {{ deuda.saldo_pendiente | format_number }} {{ deuda.moneda }}
+                                            </span>
+                                        {% else %}
+                                            <span class="saldo-deuda">
+                                                {{ deuda.saldo_pendiente | format_number }} {{ deuda.moneda }}
+                                            </span>
+                                        {% endif %}
+                                    </span>
+                                    <span>Total Pagos: {{ pagos.total }} registro(s)</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {% if pagos.has_prev %}
+                    <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, page=pagos.prev_num, next=back_url) }}" class="btn btn-secondary">Anterior</a>
+                {% endif %}
+                
+                {% for page_num in pagos.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if pagos.page == page_num %}
+                            <a class="btn btn-primary active" href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, page=page_num, next=back_url) }}">{{ page_num }}</a>
+                        {% else %}
+                            <a class="btn btn-secondary" href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, page=page_num, next=back_url) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagos.has_next %}
+                    <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, page=pagos.next_num, next=back_url) }}" class="btn btn-secondary">Siguiente</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No hay pagos registrados para esta deuda</h3>
+                <p>Puedes registrar un nuevo pago usando el botón "Registrar Pago" arriba.</p>
+                {% if deuda.saldo_pendiente > 0 %}
+                <a href="{{ url_for('pagos.nuevo_pago', deuda_id=deuda.id, next=request.url) }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Registrar Primer Pago
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/pagos_deuda.css') }}">
+ 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='JS/pagos_deuda.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+{% endblock %}

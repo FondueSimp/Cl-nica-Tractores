@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHR44uWIX+LLMDJ40pUjR7/6wR08/K2hO5D+rU3+M04+3y9lA/x/e+z+E5f6z5w/Lq+9j+g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleNuevoPropietario.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{# --- LÓGICA DE MENSAJES FLASH Y MODALES --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% set is_editing = sucursal is defined and sucursal.id is not none %}
+
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {# Pop-up de ÉXITO #}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal show" style="display: block;" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <a href="{{ url_for('sucursales.lista_sucursales') }}" class="modal-button-link"><b>Ver Tabla</b></a>
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {# Pop-up de ERROR #}
+        {% else %}
+            <div id="error-modal" class="modal show" style="display: block;" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2>¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <button id="accept-button-error" class="modal-button">Aceptar</button>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{# --- FIN LÓGICA DE MENSAJES FLASH --- #}
+
+{% set data = form_data if form_data else sucursal %}
+{% set title_text = 'Editar Sucursal' if is_editing and data.ubicacion else 'Registrar Nueva Sucursal' %}
+
+<div class="user-form-container">
+    <div class="form-header">
+        <div class="header-content">
+            <i class="fas fa-building header-icon"></i>
+            <h1 class="page-title">{{ title_text }}</h1>
+        </div>
+        <p class="page-subtitle">Complete los datos requeridos para {% if is_editing %}actualizar{% else %}registrar{% endif %} la sucursal en el sistema</p>
+    </div>
+
+    <form id="sucursal-form" class="user-form-modern"
+          action="{{ url_for('sucursales.editar_sucursal', sucursal_id=sucursal.id) if is_editing else url_for('sucursales.nueva_sucursal') }}"
+          method="POST">
+
+        {# Card 1: Datos de la Sucursal #}
+        <div class="form-card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i>
+                <h2 class="card-title">Información de la Sucursal</h2>
+            </div>
+            
+            <div class="form-grid">
+                {% if is_editing %}
+                <div class="form-field">
+                    <label for="id" class="field-label">
+                        <i class="fas fa-hashtag"></i> ID
+                    </label>
+                    <input type="text" id="id" name="id" class="field-input" 
+                           value="{{ sucursal.id }}" readonly>
+                </div>
+                {% endif %}
+
+                <div class="form-field {% if is_editing %}{% else %}span-full{% endif %}">
+                    <label for="ubicacion" class="field-label">
+                        <i class="fas fa-map-marker-alt"></i> Ubicación/Nombre
+                    </label>
+                    <input type="text" id="ubicacion" name="ubicacion" class="field-input"
+                           value="{{ data.ubicacion if data and data.ubicacion else '' }}"
+                           placeholder="Ej: Sucursal Lima Centro" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="nombre_contacto" class="field-label">
+                        <i class="fas fa-user"></i> Nombre de Contacto
+                    </label>
+                    <input type="text" id="nombre_contacto" name="nombre_contacto" class="field-input"
+                           value="{{ data.nombre_contacto if data and data.nombre_contacto else '' }}"
+                           placeholder="Ej: María González">
+                </div>
+
+                <div class="form-field">
+                    <label for="telefono" class="field-label">
+                        <i class="fas fa-phone"></i> Teléfono
+                    </label>
+                    <input type="tel" id="telefono" name="telefono" class="field-input"
+                           value="{{ data.telefono if data and data.telefono else '' }}"
+                           placeholder="Ej: 987654321" pattern="[0-9]*">
+                </div>
+            </div>
+        </div>
+
+        {# Botones de acción #}
+        <div class="form-actions">
+            {% set submit_text = 'Actualizar Sucursal' if is_editing else 'Registrar Sucursal' %}
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> {{ submit_text }}
+            </button>
+            <a href="{{ url_for('sucursales.lista_sucursales') }}" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> Volver a Sucursales
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/propietario_form.js') }}"></script>
+{% endblock %}

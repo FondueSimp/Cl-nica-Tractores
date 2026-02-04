@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleNuevoPago.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="payment-form-container" 
+     data-deuda-moneda="{{ deuda.moneda }}"
+     data-saldo-pendiente="{{ deuda.saldo_pendiente }}"
+     data-es-edicion="{% if pago %}true{% else %}false{% endif %}">
+    <div class="form-header">
+        <h1>
+            <i class="fas fa-money-check-alt"></i>
+            {% if pago %}
+                Editar Pago
+            {% else %}
+                Registrar Nuevo Pago
+            {% endif %}
+        </h1>
+    </div>
+
+    <!-- Información de la Deuda -->
+    <div class="debt-info-card">
+        <h3><i class="fas fa-file-invoice-dollar"></i> Información de la Deuda</h3>
+        <div class="debt-info-grid">
+            <div class="info-item">
+                <span class="info-label">Tractor:</span>
+                <span class="info-value">
+                    {% if deuda.tractor %}
+                        {{ deuda.tractor.serie }} ({{ deuda.tractor.marca }} {{ deuda.tractor.modelo }})
+                    {% else %}
+                        —
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Tipo de Deuda:</span>
+                <span class="info-value">{{ deuda.tipo }}</span>
+            </div>
+            {% if deuda.numero %}
+            <div class="info-item">
+                <span class="info-label">Número:</span>
+                <span class="info-value">{{ deuda.numero }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <span class="info-label">Monto Original:</span>
+                <span class="info-value">{{ deuda.monto | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            {% if deuda.interes and deuda.interes > 0 %}
+            <div class="info-item">
+                <span class="info-label">Interés (Referencia):</span>
+                <span class="info-value">{{ deuda.interes | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <span class="info-label">Monto Total:</span>
+                <span class="info-value amount-highlight">{{ deuda.monto_total | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Total Pagado:</span>
+                <span class="info-value" style="color: #28a745; font-weight: bold;">{{ deuda.total_pagado | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            {% if deuda.total_descuento and deuda.total_descuento > 0 %}
+            <div class="info-item">
+                <span class="info-label">Total Descuento:</span>
+                <span class="info-value" style="color: #17a2b8; font-weight: bold;">{{ deuda.total_descuento | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <span class="info-label">Saldo Pendiente:</span>
+                <span class="info-value amount-highlight">{{ deuda.saldo_pendiente | format_number }} {{ deuda.moneda }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Estado:</span>
+                <span class="info-value">
+                    {% if deuda.estado_deuda == 'Cancelado' %}
+                        <span style="color: #28a745; font-weight: bold;">
+                            <i class="fas fa-check-circle"></i> {{ deuda.estado_deuda }}
+                        </span>
+                    {% elif deuda.estado_deuda == 'Refinanciado' %}
+                        <span style="color: #17a2b8; font-weight: bold;">
+                            <i class="fas fa-sync-alt"></i> {{ deuda.estado_deuda }}
+                        </span>
+                    {% else %}
+                        <span style="color: #dc3545; font-weight: bold;">
+                            <i class="fas fa-exclamation-circle"></i> {{ deuda.estado_deuda }}
+                        </span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas informativas -->
+    {% if deuda.estado_deuda == 'Cancelado' %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Advertencia:</strong> Esta deuda ya está marcada como cancelada. 
+        {% if not pago %}
+        No se recomienda agregar más pagos.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not pago and deuda.saldo_pendiente <= 0 %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>Información:</strong> Esta deuda ya está completamente pagada.
+    </div>
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="POST" id="payment-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fecha_pago">Fecha de Pago <span class="required">*</span></label>
+                <input type="date" 
+                       id="fecha_pago" 
+                       name="fecha_pago" 
+                       value="{{ pago.fecha_pago if pago else fecha_actual }}" 
+                       required>
+            </div>
+            <div class="form-group">
+                <label for="monto">Monto <span class="required">*</span></label>
+                <input type="number" 
+                       id="monto" 
+                       name="monto" 
+                       step="0.01" 
+                       min="0.01" 
+                       value="{{ '%.2f'|format(pago.monto) if pago else '' }}" 
+                       placeholder="Ingrese el monto (se permiten sobrepagos)"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="moneda">Moneda del Pago <span class="required">*</span></label>
+                <select id="moneda" name="moneda" required>
+                    <option value="PEN" {% if (pago and pago.moneda == 'PEN') or (not pago and deuda.moneda == 'PEN') %}selected{% endif %}>PEN - Soles</option>
+                    <option value="USD" {% if (pago and pago.moneda == 'USD') or (not pago and deuda.moneda == 'USD') %}selected{% endif %}>USD - Dólares</option>
+                </select>
+                <small style="color: #6c757d;">Puede ser diferente a la moneda de la deuda ({{ deuda.moneda }})</small>
+            </div>
+            <div class="form-group">
+                <label for="tipo_cambio">Tipo de Cambio</label>
+                <input type="number" 
+                       id="tipo_cambio" 
+                       name="tipo_cambio" 
+                       step="0.0001" 
+                       min="0.0001" 
+                       value="{{ '%.4f'|format(pago.tipo_cambio) if pago and pago.tipo_cambio else '' }}" 
+                       placeholder="Ej: 3.7500">
+                <small style="color: #6c757d;">Solo necesario si la moneda del pago es diferente a la de la deuda</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tipo_pago">Tipo de Pago <span class="required">*</span></label>
+                <select id="tipo_pago" name="tipo_pago" required>
+                    <option value="BANCOS" {% if not pago or pago.tipo_pago in ['BANCOS', 'Transferencia'] %}selected{% endif %}>BANCOS</option>
+                    <option value="YAPE" {% if pago and pago.tipo_pago in ['YAPE', 'Yape'] %}selected{% endif %}>YAPE</option>
+                    <option value="EFECTIVO" {% if pago and pago.tipo_pago in ['EFECTIVO', 'Efectivo'] %}selected{% endif %}>EFECTIVO</option>
+                    <option value="CHEQUE" {% if pago and pago.tipo_pago in ['CHEQUE', 'Cheque'] %}selected{% endif %}>CHEQUE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="banco">Banco</label>
+                <select id="banco" name="banco" required>
+                    <option value="">Seleccione banco</option>
+                    <option value="BCP SOL" {% if pago and pago.banco == 'BCP SOL' %}selected{% endif %}>BCP SOL</option>
+                    <option value="BCP DOL" {% if pago and pago.banco == 'BCP DOL' %}selected{% endif %}>BCP DOL</option>
+                    <option value="IBK SOL" {% if pago and pago.banco == 'IBK SOL' %}selected{% endif %}>IBK SOL</option>
+                    <option value="IBK DOL" {% if pago and pago.banco == 'IBK DOL' %}selected{% endif %}>IBK DOL</option>
+                    <option value="BBVA SOL" {% if pago and pago.banco == 'BBVA SOL' %}selected{% endif %}>BBVA SOL</option>
+                    <option value="BBVA DOL" {% if pago and pago.banco == 'BBVA DOL' %}selected{% endif %}>BBVA DOL</option>
+                    <option value="SCK SOL" {% if pago and pago.banco == 'SCK SOL' %}selected{% endif %}>SCK SOL</option>
+                    <option value="SCK DOL" {% if pago and pago.banco == 'SCK DOL' %}selected{% endif %}>SCK DOL</option>
+                    <option value="CAJA" {% if pago and pago.banco == 'CAJA' %}selected{% endif %}>CAJA</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="nr_operacion">Número de Operación</label>
+                <input type="text" 
+                       id="nr_operacion" 
+                       name="nr_operacion" 
+                       value="{{ pago.nr_operacion if pago else '' }}" 
+                       placeholder="Número de operación/referencia">
+            </div>
+            <div class="form-group" id="conversion-info" style="display: none;">
+                <label>Conversión Aplicada</label>
+                <div id="conversion-text" style="padding: 10px; background: #e3f2fd; border-radius: 4px; font-weight: bold; color: #1565c0;">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="aplicar_descuento">Descuento</label>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" id="aplicar_descuento" name="aplicar_descuento" value="1"
+                           {% if pago and pago.descuento_monto and pago.descuento_monto > 0 %}checked{% endif %}>
+                    <span>Aplicar descuento</span>
+                </div>
+                <small style="color: #6c757d;">El descuento se aplica en la moneda de la deuda: {{ deuda.moneda }}</small>
+            </div>
+        </div>
+
+        <div class="form-row" id="descuento_fields" style="display:none;">
+            <div class="form-group">
+                <label for="descuento_monto">Monto de descuento ({{ deuda.moneda }}) <span class="required">*</span></label>
+                <input type="number"
+                       id="descuento_monto"
+                       name="descuento_monto"
+                       step="0.01"
+                       min="0.01"
+                       value="{{ '%.2f'|format(pago.descuento_monto) if pago and pago.descuento_monto else '' }}"
+                       placeholder="Ej: 150.00">
+            </div>
+            <div class="form-group">
+                <label for="descuento_motivo">Motivo <span class="required">*</span></label>
+                <select id="descuento_motivo" name="descuento_motivo">
+                    <option value="">-- Seleccione --</option>
+                    <option value="CONDONACION" {% if pago and pago.descuento_motivo == 'CONDONACION' %}selected{% endif %}>CONDONACION</option>
+                    <option value="EXONERACION" {% if pago and pago.descuento_motivo == 'EXONERACION' %}selected{% endif %}>EXONERACION</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="observaciones">Observaciones</label>
+            <textarea id="observaciones" 
+                      name="observaciones" 
+                      rows="3" 
+                      placeholder="Observaciones adicionales sobre el pago">{{ pago.observaciones if pago else '' }}</textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                {% if pago %}
+                    Actualizar Pago
+                {% else %}
+                    Registrar Pago
+                {% endif %}
+            </button>
+            {% set next_url = request.args.get('next') %}
+            {% if next_url %}
+                <a href="{{ next_url }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+            {% else %}
+                <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id) }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='JS/scriptNuevoPago.js') }}"></script>
+<script src="{{ url_for('static', filename='JS/scriptNuevoTractor.js') }}"></script>
+{% endblock %}

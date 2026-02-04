@@ -1,0 +1,14 @@
+/* Dropdown de autocompletado para series: siempre debajo del input */
+.position-relative{ position: relative; }
+.autocomplete-list{ position: absolute; left:0; right:0; top: calc(100% + 4px); background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); max-height: 220px; overflow-y: auto; z-index: 1000; padding: 4px 0; }
+.autocomplete-item{ padding: 8px 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.autocomplete-item:hover, .autocomplete-item.active{ background: #e8f5e9; }
+.hidden{ display: none !important; }
+/* Asegurar que el input tome el ancho del contenedor */
+#serie_equipo{ width: 100%; }
+/* Evitar que el contenedor padre recorte el dropdown */
+.card-body{ overflow: visible; }
+.grid-2-columns{ overflow: visible; }
+.form-group{ overflow: visible; }
+/* Opcional: mantener consistencia visual */
+.readonly-input{ background-color: #f7f7f7; }

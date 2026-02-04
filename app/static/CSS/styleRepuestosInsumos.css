@@ -1,0 +1,41 @@
+.repuesto-item {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.repuesto-item .form-group {
+    margin-bottom: 10px;
+}
+
+.repuesto-item input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+}
+
+.repuesto-item .btn-danger {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#add-repuesto {
+    margin-bottom: 20px;
+}
+
+/* Estilos responsivos para dispositivos móviles */
+@media (max-width: 768px) {
+    .repuesto-item {
+        padding: 10px;
+    }
+    
+    .repuesto-item .btn-danger {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+    }
+}

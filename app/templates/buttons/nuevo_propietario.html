@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHR44uWIX+LLMDJ40pUjR7/6wR08/K2hO5D+rU3+M04+3y9lA/x/e+z+E5f6z5w/Lq+9j+g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleNuevoPropietario.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% set is_editing = propietario is defined and propietario.dni_ruc is not none %}
+
+{% set data = form_data if form_data else propietario %}
+{% set title_text = 'Editar Propietario' if is_editing and data.nombre else 'Registrar Nuevo Propietario' %}
+
+<div class="user-form-container">
+    <div class="form-header">
+        <div class="header-content">
+            <i class="fas fa-user-tie header-icon"></i>
+            <h1 class="page-title">{{ title_text }}</h1>
+        </div>
+        <p class="page-subtitle">Complete los datos requeridos para {% if is_editing %}actualizar{% else %}registrar{% endif %} el propietario en el sistema</p>
+    </div>
+
+    <form id="propietario-form" class="user-form-modern"
+          action="{{ url_for('propietarios.editar_propietario', id=propietario.id) if is_editing else url_for('propietarios.nuevo_propietario') }}"
+          method="POST">
+            
+        {# Campos ocultos para nombres de ubigeo #}
+        <input type="hidden" id="departamento_name" name="departamento_name" 
+               value="{{ data.departamento if data and data.departamento else '' }}">
+        <input type="hidden" id="provincia_name" name="provincia_name" 
+               value="{{ data.provincia if data and data.provincia else '' }}">
+        <input type="hidden" id="distrito_name" name="distrito_name" 
+               value="{{ data.distrito if data and data.distrito else '' }}">
+
+        {# Card 1: Datos Personales #}
+        <div class="form-card">
+            <div class="card-header">
+                <i class="fas fa-address-card"></i>
+                <h2 class="card-title">Datos Personales</h2>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="dni_ruc" class="field-label">
+                        <i class="fas fa-id-card"></i> DNI/RUC
+                    </label>
+                    <input type="text" id="dni_ruc" name="dni_ruc" class="field-input"
+                           value="{{ data.dni_ruc if data and data.dni_ruc else '' }}"
+                           placeholder="Ej: 10452367891">
+                </div>
+
+                <div class="form-field">
+                    <label for="nombre" class="field-label">
+                        <i class="fas fa-user"></i> Nombre / Razón Social
+                    </label>
+                    <input type="text" id="nombre" name="nombre" class="field-input"
+                           value="{{ data.nombre if data and data.nombre else '' }}"
+                           placeholder="Nombre completo o Razón Social" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="contacto" class="field-label">
+                        <i class="fas fa-phone"></i> Teléfono de Contacto
+                    </label>
+                    <input type="tel" id="contacto" name="contacto" class="field-input"
+                           value="{{ data.contacto if data and data.contacto else '' }}"
+                           placeholder="Ej: 999888777">
+                </div>
+
+                <div class="form-field">
+                    <label for="email" class="field-label">
+                        <i class="fas fa-envelope"></i> Correo
+                    </label>
+                    <input type="email" id="email" name="email" class="field-input"
+                           value="{{ data.email if data and data.email else '' }}"
+                           placeholder="correo@dominio.com">
+                </div>
+
+                <div class="form-field">
+                    <label for="nombre_contacto" class="field-label">
+                        <i class="fas fa-user-circle"></i> Nombre del Contacto
+                    </label>
+                    <input type="text" id="nombre_contacto" name="nombre_contacto" class="field-input"
+                           value="{{ data.nombre_contacto if data and data.nombre_contacto else '' }}"
+                           placeholder="Ej: Juan Pérez">
+                </div>
+            </div>
+        </div>
+
+        {# Card 2: Ubicación #}
+        <div class="form-card">
+            <div class="card-header">
+                <i class="fas fa-map-marked-alt"></i>
+                <h2 class="card-title">Ubicación</h2>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="departamento" class="field-label">
+                        <i class="fas fa-map"></i> Departamento
+                    </label>
+                    <select id="departamento" name="departamento" class="field-select">
+                        <option value="" disabled {% if selected_depto_id is none %}selected{% endif %}>-- Seleccione Departamento --</option>
+                        {% for depto in departments_list %}
+                            <option value="{{ depto.idDepartamento }}" 
+                                    {% if selected_depto_id == depto.idDepartamento %}selected{% endif %}>
+                                {{ depto.departamento }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="provincia" class="field-label">
+                        <i class="fas fa-map-marker"></i> Provincia
+                    </label>
+                    <select id="provincia" name="provincia" class="field-select">
+                        <option value="" disabled {% if selected_provincia_id is none %}selected{% endif %}>-- Seleccione Provincia --</option>
+                        {% for prov in provincias_cargadas %}
+                            <option value="{{ prov.idProvincia }}" 
+                                    {% if selected_provincia_id == prov.idProvincia %}selected{% endif %}>
+                                {{ prov.provincia }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="distrito" class="field-label">
+                        <i class="fas fa-map-pin"></i> Distrito
+                    </label>
+                    <select id="distrito" name="distrito" class="field-select">
+                        <option value="" disabled {% if selected_distrito_id is none %}selected{% endif %}>-- Seleccione Distrito --</option>
+                        {% for dist in distritos_cargados %}
+                            <option value="{{ dist.idDistrito }}" 
+                                    {% if selected_distrito_id == dist.idDistrito %}selected{% endif %}>
+                                {{ dist.distrito }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-field">
+                    <label for="direccion" class="field-label">
+                        <i class="fas fa-home"></i> Dirección Completa
+                    </label>
+                    <input type="text" id="direccion" name="direccion" class="field-input"
+                           value="{{ data.direccion if data and data.direccion else '' }}"
+                           placeholder="Ej: Av. Principal 123">
+                </div>
+            </div>
+        </div>
+
+        {# Botones de acción #}
+        <div class="form-actions">
+            {% set submit_text = 'Actualizar Propietario' if is_editing else 'Registrar Propietario' %}
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> {{ submit_text }}
+            </button>
+            <a href="{{ get_back_url('propietarios.lista_propietarios') }}" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> Volver a Propietarios
+            </a>
+        </div>
+    </form>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+    {# 💡 CORRECCIÓN CRÍTICA: Debes tener un script específico para el manejo de la cascada del Ubigeo. 
+       Si usas 'scriptNuevoTractor.js', asegúrate de que contenga la lógica de Ubigeo y que el archivo exista. #}
+    <script src="{{ url_for('static', filename='js/propietario_form.js') }}"></script>
+    
+    {# 💡 SI NO FUNCIONA: Intenta añadir un script específico que contenga SOLO la lógica del Ubigeo 
+       y que uses la función de depuración en Flask para ver si los IDs se están enviando. #}
+{% endblock %}

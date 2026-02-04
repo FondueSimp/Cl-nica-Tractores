@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/tractores_inline.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleInsidesShared.css') }}">
+{% endblock %}
+
+{% block content %}
+    <div class="historial-container">
+        <div class="page-header">
+            <h1><i class="fas fa-user-check"></i> {{ title }}</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('export_mantenimientos.exportar_asignados_excel', q=request.args.get('q', '')) }}" class="btn btn-tertiary">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="servicios-section">
+            <div class="servicios-header" style="display: flex; align-items: center; gap: 16px;">
+                <i class="fas fa-list"></i>
+                <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 12px; font-weight: 900; color: #105a4a; letter-spacing: 0.5px;">
+                    Listado de Servicios
+                    <span style="background: #105a4a; color: #fff; padding: 6px 18px; border-radius: 16px; font-size: 1em; font-weight: 700; margin-left: 8px;">
+                        {{ mantenimientos.total }} registro{{ mantenimientos.total != 1 and 's' or '' }}
+                    </span>
+                </h3>
+            </div>
+            <div class="search-section" style="margin-bottom: 18px;">
+                <div class="search-wrapper">
+                    <div class="search-form-container">
+                        <form id="search-form" method="GET" action="{{ url_for('mantenimientos.lista_asignados') }}">
+                            <div class="search-input-group">
+                                <input type="text" id="search-input" name="q" 
+                                       placeholder="Buscar por requerimiento, técnico, serie, propietario..."
+                                       value="{{ request.args.get('q', '') }}">
+                                <button type="submit" class="btn-search">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                                <a href="{{ url_for('mantenimientos.lista_asignados') }}" class="btn-clear">
+                                    <i class="fas fa-times"></i> Limpiar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+            {% if mantenimientos.items %}
+            <div class="table-container">
+                <table class="historial-table" id="mantenimiento-list-table" style="table-layout: auto;">
+                    <style>
+                        .historial-table td { white-space: nowrap; }
+                    </style>
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Código</th>
+                            <th>Técnico Principal</th>
+                            <th>Fecha de Inicio</th>
+                            <th>Estado</th>
+                            <th>Requerimiento</th>
+                            <th>Marca</th>
+                            <th>Equipo</th>
+                            <th>Serie</th>
+                            <th>Propietario</th>
+                            <th>Obs. Mecánico</th>
+                            <th>Obs. Postventa</th>
+                            <th>OT</th>
+                            <th>Fecha de Creación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mant in mantenimientos.items %}
+                        <tr data-id="{{ mant.id }}">
+                            <td class="text-center">
+                                <div class="action-buttons" style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%;">
+                                    <a href="{{ url_for('mantenimientos.ver_historial', serie=mant.tractor.serie, source='mantenimientos.lista_asignados') }}"
+                                       class="btn-edit-tractor" title="Ver Historial del Tractor"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-list-alt"></i>
+                                    </a>
+                                    <a href="{{ url_for('mantenimientos.editar_mantenimiento', id_mantenimiento=mant.id, source='mantenimientos.lista_asignados') }}"
+                                       class="btn-edit-tractor" title="Editar Mantenimiento"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-edit"></i> 
+                                    </a>
+                                    {% if current_user.is_authenticated and current_user.rol and current_user.rol.nombre in ['admin', 'asesor', 'gerente'] %}
+                                        <form method="POST"
+                                              action="{{ url_for('mantenimientos.eliminar_mantenimiento', id_mantenimiento=mant.id) }}"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('¿Eliminar este servicio? Esta acción no se puede deshacer.');">
+                                            <button type="submit" class="btn-edit-tractor" title="Eliminar Servicio"
+                                                    style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0; background:#dc3545; color:#fff;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td>{{ mant.codigo_req or 'N/A' }}</td>
+
+                            <td>{{ mant.tecnico_principal.nombre_persona if mant.tecnico_principal else 'N/A' }}</td>
+                            <td>{{ mant.fecha_inicio.strftime('%Y-%m-%d') if mant.fecha_inicio else 'N/A' }}</td>
+
+                            <td>
+                                <span class="status-tag status-assigned">{{ mant.estado | default('Asignado') }}</span>
+                            </td>
+                            
+                            <td>{{ mant.requerimiento | default('-', true) | truncate(50, True) }}</td>
+                            <td>{{ mant.tractor.marca if mant.tractor else 'N/A' }}</td>
+                            <td>{{ mant.tractor.equipo if mant.tractor else 'Tractor N/A' }}</td>
+                            <td>{{ mant.tractor.serie if mant.tractor else 'N/A' }}</td>
+
+                            <td>{{ mant.propietario.nombre if mant.propietario else (mant.tractor.propietario.nombre if mant.tractor and mant.tractor.propietario else 'N/A') }}</td>
+                            <td>{{ mant.observacion_mecanico | default('-', true) | truncate(50, True) }}</td>
+                            <td>{{ mant.observacion_postventa | default('-', true) | truncate(50, True) }}</td>
+                            <td>{{ mant.OT | default('-') }}</td>
+                            <td>{{ mant.fecha_creacion.strftime('%Y-%m-%d') if mant.fecha_creacion else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {# --- PAGINACIÓN --- #}
+            <div class="pagination">
+                {% set query_params = {'q': request.args.get('q', ''), 'fecha_inicio': request.args.get('fecha_inicio', ''), 'fecha_fin': request.args.get('fecha_fin', '')} %}
+                
+                {% if mantenimientos.has_prev %}
+                <a href="{{ url_for('mantenimientos.lista_asignados', page=mantenimientos.prev_num, **query_params) }}" class="btn btn-secondary">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </a>
+                {% endif %}
+                
+                {% for page_num in mantenimientos.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if mantenimientos.page == page_num %}
+                    <a class="btn btn-primary active" href="{{ url_for('mantenimientos.lista_asignados', page=page_num, **query_params) }}">{{ page_num }}</a>
+                    {% else %}
+                    <a class="btn btn-secondary" href="{{ url_for('mantenimientos.lista_asignados', page=page_num, **query_params) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+                {% endfor %}
+                
+                {% if mantenimientos.has_next %}
+                <a href="{{ url_for('mantenimientos.lista_asignados', page=mantenimientos.next_num, **query_params) }}" class="btn btn-secondary">
+                    Siguiente <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            
+            {% else %}
+            <div class="alert alert-info mt-5">
+                <p>ℹ️ No hay mantenimientos asignados que cumplan con el filtro.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+    <script src="{{ url_for('static', filename='JS/mantenimiento_dblclick.js') }}"></script>
+{% endblock %}

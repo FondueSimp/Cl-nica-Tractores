@@ -1,0 +1,18 @@
+Flask==3.0.3
+flask-mysqldb==2.0.0   # o flask-pymysql si prefieres compatibilidad en Windows
+Flask-Bcrypt==1.0.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+python-dotenv==1.0.1
+matplotlib==3.9.2
+requests==2.32.3
+gunicorn==22.0.0
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.2
+cryptography==43.0.3
+openpyxl==3.1.5
+fpdf2==2.7.9
+WTForms==3.2.1
+SQLAlchemy==2.0.43
+pandas==2.3.3
+Werkzeug==3.1.3

@@ -1,0 +1,89 @@
+
+        /* Contenedor de Toasts: Fijo en la esquina inferior derecha */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1050; /* Alto z-index para que esté sobre todo */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Estilo base del Toast */
+        .toast-notification {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: #fff;
+            min-width: 250px;
+            max-width: 350px;
+            opacity: 0; /* Inicialmente oculto para la animación */
+            transform: translateX(100%);
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        /* Estilos por categoría */
+        .toast-success {
+            background-color: #28a745; /* Verde para éxito */
+        }
+        .toast-danger {
+            background-color: #dc3545; /* Rojo para error */
+        }
+        .toast-info {
+            background-color: #17a2b8; /* Azul para información */
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+
+        .toast-message {
+            flex-grow: 1;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            margin-left: 10px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        .toast-close:hover {
+            opacity: 1;
+        }
+
+
+    /* 🔴 Botón Rojo de Eliminar Usuario */
+.btn-danger {
+    background-color: #dc3545; /* Rojo clásico */
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+.btn-danger:hover {
+    background-color: #b52a37; /* Rojo más oscuro al pasar el cursor */
+    transform: scale(1.05); /* Pequeño efecto de agrandamiento */
+}
+
+.btn-danger:active {
+    background-color: #a02530; /* Aún más oscuro al hacer clic */
+    transform: scale(0.98);
+}
+

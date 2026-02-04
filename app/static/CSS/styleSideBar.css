@@ -1,0 +1,675 @@
+/* ========================================
+   SIDEBAR MEJORADO - DISEÑO MODERNO 2024
+   ======================================== */
+
+/* Reset básico para evitar conflictos */
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden; /* Evitar scroll horizontal */
+    width: 100%;
+}
+
+/* Variables CSS para consistencia */
+:root {
+    --sidebar-bg: #424242;
+    --sidebar-bg-gradient: linear-gradient(180deg, #424242 0%, #525252 100%);
+    --sidebar-text: #f5f5f5;
+    --sidebar-text-muted: #bdbdbd;
+    --sidebar-accent: #1a7a64;
+    --sidebar-hover: #525252;
+    --sidebar-active: #616161;
+    --sidebar-border: #525252;
+    --danger-color: #e74c3c;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --sidebar-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --border-radius: 8px;
+}
+
+/* Sidebar principal */
+.sidebar {
+    width: 280px;
+    background: var(--sidebar-bg-gradient);
+    color: var(--sidebar-text);
+    padding: 0;
+    box-sizing: border-box;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000; /* Mayor que el header */
+    overflow-y: auto;
+    overflow-x: hidden; /* Evitar scroll horizontal */
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--sidebar-shadow);
+    border-right: 1px solid var(--sidebar-border);
+    /* Asegurar que el sidebar esté siempre visible */
+    min-width: 280px;
+    max-width: 280px;
+}
+
+/* Scroll personalizado */
+
+.sidebar::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Firefox */
+.sidebar {
+    scrollbar-width: none;
+    scrollbar-color: transparent transparent;
+}
+
+/* Header del sidebar con logo */
+.sidebar-header {
+    padding: 25px 20px;
+    border-bottom: 1px solid var(--sidebar-border);
+    background: rgba(0, 0, 0, 0.15);
+    /* Asegurar que el header no se corte */
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar img {
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    margin: 0 auto;
+    display: block;
+    filter: brightness(1.1);
+    transition: var(--transition-smooth);
+    /* Evitar que la imagen se deforme */
+    object-fit: contain;
+}
+
+.sidebar img:hover {
+    filter: brightness(1.2) scale(1.02);
+    transform: translateY(-2px);
+}
+
+/* Container de links */
+.sidebar-links {
+    list-style-type: none;
+    padding: 20px 0;
+    margin: 0;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Items de navegación */
+.sidebar-links li {
+    margin-bottom: 3px;
+    position: relative;
+}
+
+/* Links principales */
+.sidebar-links a {
+    color: var(--sidebar-text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 56px 14px 24px; /* más espacio a la derecha para el caret */
+    margin: 0 12px;
+    border-radius: var(--border-radius);
+    transition: var(--transition-smooth);
+    font-weight: bold;
+    font-size: 0.95em;
+    position: relative;
+    overflow: hidden;
+    /* Asegurar que el texto no se corte */
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    width: calc(100% - 24px); /* Ajustar ancho considerando el margen */
+    box-sizing: border-box;
+}
+
+/* Efecto hover para links */
+.sidebar-links a::before {
+    content: '';
+    position: absolute;
+    top: 45%;
+    left: -100%;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transition: var(--transition-smooth);
+    transform: translateY(-50%);
+    border-radius: 4px;
+}
+
+.sidebar-links a:hover::before {
+    left: 0;
+}
+
+.sidebar-links a:hover {
+    background: var(--sidebar-hover);
+    color: #ffffff;
+    transform: translateX(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Links activos */
+.sidebar-links a.active {
+    background: var(--sidebar-active);
+    color: #ffffff;
+    box-shadow: 0 4px 12px #1a7a64;
+}
+
+.sidebar-links a.active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 60%;
+    background: var(--sidebar-accent);
+    border-radius: 2px 0 0 2px;
+}
+
+/* Estilos para sub-items (indentados) */
+/* Sub-items indentados (marcados por JS) */
+.sidebar-links a.sub-item {
+    padding-left: 48px;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--sidebar-text-muted);
+}
+
+.sidebar-links a.sub-item:hover {
+    color: var(--sidebar-text);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Sub-items ocultos cuando el grupo está colapsado */
+.sidebar-links a.sub-item.is-collapsed {
+    display: none;
+}
+
+/* Contenedor para iconos con Bootstrap Icons */
+.sidebar-links a .icon {
+    font-size: 1.1em;
+    width: 1.25em;
+    height: 1.25em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+}
+
+.sidebar-links a.sub-item .icon {
+    font-size: 0.95em;
+    opacity: 0.9;
+}
+
+/* Link de cerrar sesión especial */
+.sidebar .logout-link {
+    background: linear-gradient(135deg, var(--danger-color), #c0392b) !important;
+    color: white !important;
+    font-weight: 600;
+    margin: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* El icono de cerrar sesión será inyectado por JS */
+
+.sidebar .logout-link:hover {
+    background: linear-gradient(135deg, #c0392b, var(--danger-color)) !important;
+    transform: translateX(0) !important;
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+}
+
+/* Caret para items con hijos */
+.sidebar-links a .caret {
+    margin-left: auto;
+    color: var(--sidebar-text-muted);
+    transition: var(--transition-smooth);
+}
+
+/* Botón/área clickeable del caret (más grande y al borde derecho) */
+.sidebar-links a .caret-btn {
+    position: absolute;
+    right: 18px; /* más adentro */
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    padding: 0;
+    line-height: 1;
+}
+
+.sidebar-links a .caret-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-links a.expanded .caret {
+    transform: rotate(180deg);
+    color: var(--sidebar-text);
+}
+
+/* Ajuste visual del icono dentro del botón */
+.sidebar-links a .caret-btn .caret {
+    font-size: 1.25rem;
+    line-height: 1;
+    margin: 0;
+}
+
+/* Información del usuario */
+.user-info {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--sidebar-border);
+    margin-top: auto;
+    background: rgba(0, 0, 0, 0.15);
+    color: var(--sidebar-text);
+}
+
+.user-info p {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px;
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Animaciones de entrada */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.sidebar-links li {
+    animation: slideInLeft 0.15s ease-out;
+    animation-fill-mode: both;
+}
+
+.sidebar-links li:nth-child(1) { animation-delay: 0.02s; }
+.sidebar-links li:nth-child(2) { animation-delay: 0.04s; }
+.sidebar-links li:nth-child(3) { animation-delay: 0.06s; }
+.sidebar-links li:nth-child(4) { animation-delay: 0.08s; }
+.sidebar-links li:nth-child(5) { animation-delay: 0.1s; }
+.sidebar-links li:nth-child(6) { animation-delay: 0.12s; }
+.sidebar-links li:nth-child(7) { animation-delay: 0.14s; }
+.sidebar-links li:nth-child(8) { animation-delay: 0.16s; }
+
+/* Estados de carga y transiciones suaves */
+.sidebar {
+    opacity: 0;
+    animation: sidebarFadeIn 0.2s ease-out 0.1s both;
+}
+
+@keyframes sidebarFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Indicadores de estado para diferentes tipos de servicio */
+.sidebar-links a[href*="asignados"]::after { 
+    content: '●'; 
+    color: #2196F3; 
+    margin-left: auto; 
+    animation: pulse 2s infinite;
+}
+
+.sidebar-links a[href*="pendientes"]::after { 
+    content: '●'; 
+    color: var(--warning-color); 
+    margin-left: auto; 
+    animation: pulse 2s infinite;
+}
+
+.sidebar-links a[href*="curso"]::after { 
+    content: '●'; 
+    color: #f39c12; 
+    margin-left: auto; 
+    animation: pulse 1s infinite;
+}
+
+.sidebar-links a[href*="completados"]::after { 
+    content: '●'; 
+    color: var(--success-color); 
+    margin-left: auto; 
+}
+
+.sidebar-links a[href*="cancelados"]::after { 
+    content: '●'; 
+    color: var(--danger-color); 
+    margin-left: auto; 
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Mejoras para el área de usuario */
+.user-info {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
+    backdrop-filter: blur(10px);
+}
+
+.user-info p {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Estilos para impresión */
+@media print {
+    .sidebar {
+        display: none;
+    }
+    
+    .content {
+        margin-left: 0;
+    }
+}
+
+/* Modo alto contraste */
+@media (prefers-contrast: high) {
+    .sidebar {
+        background: #000;
+        border-right: 2px solid #fff;
+    }
+    
+    .sidebar-links a {
+        border: 1px solid transparent;
+    }
+    
+    .sidebar-links a:focus {
+        border-color: #fff;
+        outline: 2px solid #fff;
+    }
+}
+
+/* IMPORTANTE: Overrides para prevenir conflictos con otros CSS */
+.sidebar {
+    left: 0 !important;
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+    z-index: 1000 !important;
+}
+
+.content {
+    margin-left: 280px !important;
+    width: calc(100vw - 280px) !important;
+    min-width: calc(100vw - 280px) !important;
+}
+
+/* Header específico */
+header {
+    z-index: 998 !important;
+    position: relative !important;
+    /* Removido margin-left y width específicos */
+}
+
+/* Asegurar que el layout no se rompa */
+body {
+    display: block; /* Cambio de flex a block */
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+main.content {
+    position: relative;
+    overflow-x: hidden;
+    margin-top: 0; /* Asegurar que no haya margen superior */
+}
+
+/* Área de contenido ajustada */
+.content {
+    flex: 1;
+    padding: 30px;
+    margin-left: 280px; /* Ajustado al nuevo ancho del sidebar */
+    min-width: calc(100vw - 280px); /* Asegurar que use todo el espacio restante */
+    background: #f8f9fa;
+    min-height: 100vh;
+    transition: var(--transition-smooth);
+    box-sizing: border-box;
+    /* Evitar que el contenido se superponga al sidebar */
+    position: relative;
+    z-index: 1;
+}
+
+/* Header mejorado */
+header {
+    background: linear-gradient(135deg, #303030, #424242);
+    color: white;
+    padding: 15px 30px;
+    text-align: right;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 998; /* Menor que el sidebar */
+    /* Removido el margin-left y width específicos */
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    transition: var(--transition-smooth);
+    font-weight: 500;
+}
+
+header nav a:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Responsividad */
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 260px;
+        min-width: 260px;
+        max-width: 260px;
+    }
+    
+    .content {
+        margin-left: 260px;
+        min-width: calc(100vw - 260px);
+        width: calc(100vw - 260px);
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 280px;
+        min-width: 280px;
+        max-width: 280px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .content {
+        margin-left: 0;
+        padding: 20px;
+        min-width: 100vw;
+        width: 100%;
+    }
+    
+    /* Botón para abrir sidebar en móvil */
+    .sidebar-toggle {
+        display: block;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        background: var(--sidebar-bg);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+    }
+}
+
+@media (min-width: 769px) {
+    .sidebar-toggle {
+        display: none;
+    }
+}
+
+/* Overlay para móvil */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .sidebar.open + .sidebar-overlay {
+        display: block;
+    }
+}
+
+/* Estados especiales para mejor UX */
+.sidebar-links a:focus {
+    outline: 2px solid var(--sidebar-accent);
+    outline-offset: 2px;
+}
+
+/* Tooltip para items truncados */
+.sidebar-links a[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    white-space: nowrap;
+    z-index: 1001;
+    margin-left: 10px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+/* Mejoras de accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+    /* Asegurar que el sidebar no quede invisible cuando se desactivan animaciones */
+    .sidebar {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .sidebar-links li {
+        animation: none;
+    }
+    
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Layout forzado adicional */
+body {
+    position: relative;
+}
+
+/* Estructura de layout mejorada */
+body > header {
+    position: relative;
+    z-index: 998;
+    /* Removido margin-left y width */
+}
+
+body > aside.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+}
+
+body > main.content {
+    margin-left: 280px;
+    width: calc(100vw - 280px);
+    position: relative;
+    z-index: 1;
+}
+
+/* Fix específico para el problema del header */
+@media (min-width: 769px) {
+    header {
+        display: block !important;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        /* Sin margin-left específico */
+    }
+}

@@ -1,0 +1,7 @@
+/* Seguimientos Registrados table styles extracted from template */
+.table-wrapper { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 4px; }
+.historial-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: auto; min-width: 900px; overflow: visible; }
+.historial-table tbody tr { transition: box-shadow 120ms ease, background-color 120ms ease; }
+.historial-table tbody tr:hover { background-color: #f7fbfa; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.historial-table th, .historial-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.historial-table thead { position: sticky; top: 0; background: #0f5a4a; z-index: 1; }

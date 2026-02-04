@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/tractores_inline.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> 
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleInsidesShared.css') }}">
+    <style>
+        /* Estilos de badges de estado específicos para servicios */
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block;
+        }
+        .status-Pendiente { background-color: #ffecb3; color: #ff9800; }
+        .status-Asignado { background-color: #bbdefb; color: #2196f3; }
+        .status-EnCurso { background-color: #c8e6c9; color: #4caf50; }
+        .status-Finalizado { background-color: #e0e0e0; color: #616161; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="historial-container">
+        <div class="page-header">
+            <h1><i class="fas fa-wrench"></i> {{ title }}</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('oservicios.nuevo_servicio') }}" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Nuevo Servicio
+                </a>
+                <a href="{{ url_for('oservicios.exportar_oservicios_excel', q=request.args.get('q', '')) }}" class="btn btn-tertiary">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="servicios-section">
+            <div class="servicios-header" style="display: flex; align-items: center; gap: 16px;">
+                <i class="fas fa-list"></i>
+                <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 12px; font-weight: 900; color: #105a4a; letter-spacing: 0.5px;">
+                    Listado de Servicios
+                    <span style="background: #105a4a; color: #fff; padding: 6px 18px; border-radius: 16px; font-size: 1em; font-weight: 700; margin-left: 8px;">
+                        {{ servicios.total }} registro{{ servicios.total != 1 and 's' or '' }}
+                    </span>
+                </h3>
+            </div>
+            <div class="search-section" style="margin-bottom: 18px;">
+                <div class="search-wrapper">
+                    <div class="search-form-container">
+                        <form id="search-form" method="GET" action="{{ url_for('oservicios.lista_servicios') }}">
+                            <div class="search-input-group">
+                                <input type="text" id="search-input" name="q" 
+                                        placeholder="Buscar por ID, técnico, estado, ubicación..."
+                                        value="{{ request.args.get('q', '') }}">
+                                <button type="submit" class="btn-search">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                                <a href="{{ url_for('oservicios.lista_servicios') }}" class="btn-clear">
+                                    <i class="fas fa-times"></i> Limpiar
+                                </a>
+                            </div>
+                        </form> 
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                {# Captura de mensajes flash para mostrarlos como pop-up #}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div id="flash-data-{{ loop.index }}-{{ category }}"
+                                 class="flash-data-message"
+                                 data-category="{{ category }}"
+                                 data-message="{{ message }}"
+                                 style="display: none;"></div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="table-container">
+                    <table class="historial-table" id="oservicios-table" style="table-layout: auto;">
+                        <style>
+                            .historial-table td { white-space: nowrap; }
+                        </style>
+                        <thead>
+                            <tr>
+                                <th>Acciones</th>
+                                <th>Código</th>
+                                <th>Técnico Principal</th>
+                                <th>Fecha de Inicio</th>
+                                <th>OT</th>
+                                <th>Estado</th>
+                                <th>Servicio</th>
+                                <th>Detalle</th>
+                                <th>Ayudantes</th>
+                                <th>F. Creación</th>
+                                <th>F. Inicio</th>
+                                <th>F. Fin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {# Itera sobre los elementos paginados #}
+                            {% for servicio in servicios.items %}
+                                <tr data-servicio-id="{{ servicio.id }}">
+                                    <td class="text-center">
+                                        <div class="action-buttons" style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%;">
+                                            <a href="{{ url_for('oservicios.editar_servicio', id_servicio=servicio.id) }}" 
+                                               class="btn-edit-tractor" title="Ver/Editar Servicio"
+                                               style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% if current_user.is_authenticated and current_user.rol and current_user.rol.nombre in ['admin', 'asesor', 'gerente'] %}
+                                                <form method="POST"
+                                                      action="{{ url_for('oservicios.eliminar_servicio', id_servicio=servicio.id) }}"
+                                                      style="display:inline;"
+                                                      onsubmit="return confirm('¿Eliminar este otro servicio? Esta acción no se puede deshacer.');">
+                                                    <button type="submit" class="btn-edit-tractor" title="Eliminar Servicio"
+                                                            style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0; background:#dc3545; color:#fff;">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                    <td>{{ servicio.codigo_oreq or 'N/A' }}</td>
+
+                                    <td>{{ servicio.tecnico_principal.nombre_persona if servicio.tecnico_principal else 'N/A' }}</td>
+
+                                    <td>{{ servicio.fecha_inicio.strftime('%Y-%m-%d') if servicio.fecha_inicio else 'N/A' }}</td>
+
+                                    <td>{{ servicio.OT | default('N/A', True) }}</td>
+
+                                    <td>
+                                        <span class="status-badge status-{{ servicio.estado | replace(' ', '') }}">
+                                            {{ servicio.estado }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ servicio.tipo_servicio }}</td>
+
+                                    <td>{{ servicio.detalle }}</td>
+
+                                    <td>
+                                        {% set ayudantes = [] %}
+                                        {# Usamos el split() para obtener solo el primer nombre, si existe #}
+                                        {% if servicio.ayudante_1 %}{% set _ = ayudantes.append(servicio.ayudante_1.nombre_persona.split()[0]) %}{% endif %}
+                                        {% if servicio.ayudante_2 %}{% set _ = ayudantes.append(servicio.ayudante_2.nombre_persona.split()[0]) %}{% endif %}
+                                        {{ ayudantes | join(', ') | default('Ninguno', True) }}
+                                    </td>
+
+                                    <td>{{ servicio.fecha_creacion.strftime('%d/%m/%Y') }}</td>
+
+                                    <td>{{ servicio.fecha_inicio.strftime('%d/%m/%Y') if servicio.fecha_inicio else 'N/A' }}</td>
+
+                                    <td>{{ servicio.fecha_fin.strftime('%d/%m/%Y') if servicio.fecha_fin else 'N/A' }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="10" class="text-center">No se encontraron Otros Servicios que coincidan con la búsqueda.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {# Sección de Paginación #}
+                <div class="pagination">
+                    {% if servicios.has_prev %}
+                    <a href="{{ url_for('oservicios.lista_servicios', page=servicios.prev_num, q=request.args.get('q', '')) }}" class="btn btn-secondary"><i class="fas fa-chevron-left"></i> Anterior</a>
+                    {% endif %}
+                    
+                    {% for page_num in servicios.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if servicios.page == page_num %}
+                        <a class="btn btn-primary active" href="{{ url_for('oservicios.lista_servicios', page=page_num, q=request.args.get('q', '')) }}">{{ page_num }}</a>
+                        {% else %}
+                        <a class="btn btn-secondary" href="{{ url_for('oservicios.lista_servicios', page=page_num, q=request.args.get('q', '')) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if servicios.has_next %}
+                    <a href="{{ url_for('oservicios.lista_servicios', page=servicios.next_num, q=request.args.get('q', '')) }}" class="btn btn-secondary">Siguiente <i class="fas fa-chevron-right"></i></a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {# Estructura del modal para notificaciones #}
+    <div id="custom-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <i id="modal-icon" class="fas" style="font-size: 48px; margin-bottom: 15px;"></i>
+            <h3 id="modal-title" class="modal-title"></h3>
+            <p id="modal-message" class="modal-message"></p>
+            <div class="button-container">
+                <button class="modal-button" onclick="closeModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function closeModal() {
+            var el = document.getElementById('custom-modal');
+            if (el) el.style.display = 'none';
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/scriptPopUpMantenimiento.js') }}"></script>
+    {# JS específico para la tabla si es necesario #}
+{% endblock %}

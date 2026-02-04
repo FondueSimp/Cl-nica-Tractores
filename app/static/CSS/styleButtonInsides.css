@@ -1,0 +1,594 @@
+/* Botón "Agregar Contrato" con estilo acorde al tema */
+.btn-agregar-contrato {
+    background: linear-gradient(135deg, var(--color-principal, #1a7a64), #105a4a);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-agregar-contrato:hover, .btn-agregar-contrato:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 90, 74, 0.28);
+    text-decoration: none;
+}
+.btn-agregar-contrato i { font-size: 1.05em; }
+
+/* Estilos del modal reutilizable (extraídos de la plantilla) */
+.modal {
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.4);
+}
+.modal.show-modal { display: flex !important; }
+.modal-content {
+    background: #fff;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+    margin: 0;
+    max-width: 400px;
+    text-align: center;
+}
+.alert-success { color: #155724; background: #d4edda; border: 1px solid #c3e6cb; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+/* Botón especial para ver deudas del contrato */
+.btn-deuda-contrato {
+    background: linear-gradient(135deg, var(--color-principal, #1a7a64), #17a2b8);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 2px 8px rgba(23,162,184,0.10);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    outline: none;
+}
+.btn-deuda-contrato:hover, .btn-deuda-contrato:focus {
+    background: linear-gradient(135deg, #17a2b8, var(--color-principal, #1a7a64));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(23,162,184,0.18);
+    transform: translateY(-2px) scale(1.03);
+    text-decoration: none;
+}
+.btn-deuda-contrato i {
+    font-size: 1.1em;
+    margin-right: 4px;
+}
+/* Container for the entire form */
+.form-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 0;
+    background-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Individual sections for "Agregar Tractor" and "Propietario" */
+.form-section {
+    flex: 1;
+    min-width: 350px;
+    background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 90, 74, 0.12);
+    border: 1px solid rgba(16, 90, 74, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(16, 90, 74, 0.18);
+}
+
+/* Section titles */
+.section-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    color: #105a4a;
+    border-bottom: 3px solid #105a4a;
+    padding-bottom: 12px;
+    margin-bottom: 30px;
+    position: relative;
+    letter-spacing: 0.5px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #105a4a, #1a8a6f);
+    border-radius: 2px;
+}
+
+/* Styles for form groups (label + input) */
+.form-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+/* Corregir la alineación de la columna de ETIQUETAS */
+/* A. CORRECCIÓN DE ALINEACIÓN HORIZONTAL (Etiquetas) */
+.form-group label {
+    font-weight: 600;
+    color: #2d3748;
+    min-width: 150px;
+    font-size: 0.95em;
+    letter-spacing: 0.3px;
+}
+
+/* B. NUEVO CONTENEDOR (input-wrapper) */
+.input-wrapper {
+    flex: 1;
+    display: flex;
+    position: relative;
+}
+
+/* C. CORRECCIÓN DE ALINEACIÓN VERTICAL (Controles de formulario) */
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 1em;
+    box-sizing: border-box;
+    height: 44px;
+    line-height: 1.2;
+    vertical-align: middle;
+    background-color: #ffffff;
+    transition: all 0.3s ease;
+    color: #2d3748;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #105a4a;
+    box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    background-color: #f8fffe;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: #1a8a6f;
+}
+
+.form-group input[readonly] {
+    background-color: #f7fafc;
+    color: #718096;
+    cursor: not-allowed;
+}
+
+/* Estilos para placeholders */
+.form-group input::placeholder,
+.form-group select option[disabled] {
+    color: #a0aec0;
+    font-style: italic;
+}
+
+
+
+/* Style for the buttons at the bottom */
+.button-group {
+    margin-top: 40px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+/* General button styles (consistent with dashboard) */
+.btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    font-size: 1.05em;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #105a4a 0%, #1a8a6f 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(16, 90, 74, 0.3);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(16, 90, 74, 0.3);
+}
+
+a.btn.btn-ver-pagos {
+    background: linear-gradient(135deg, #1a8a6f, #105a4a) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 7px 15px !important;
+    font-weight: 600 !important;
+    font-size: 0.98rem !important;
+    box-shadow: 0 2px 8px rgba(16,90,74,0.10) !important;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    outline: none !important;
+}
+a.btn.btn-ver-pagos:hover, a.btn.btn-ver-pagos:focus {
+    background: linear-gradient(135deg, #105a4a, #1a8a6f) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 16px rgba(16,90,74,0.18) !important;
+    transform: translateY(-2px) scale(1.04) !important;
+    text-decoration: none !important;
+}
+a.btn.btn-ver-pagos i {
+    font-size: 1em !important;
+    margin-right: 2px !important;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.oculto-pero-presente {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Estilos para el modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(16, 90, 74, 0.7);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+}
+
+.modal-content {
+    background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    margin: auto;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(16, 90, 74, 0.3);
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    animation: fadeInBounce 0.5s ease-out;
+    border: 2px solid rgba(16, 90, 74, 0.1);
+}
+
+@keyframes fadeInBounce {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+    }
+    60% {
+        transform: scale(1.05) translateY(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.close-button {
+    color: #a0aec0;
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #105a4a;
+    background-color: rgba(16, 90, 74, 0.1);
+    transform: rotate(90deg);
+}
+
+.modal-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #105a4a;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+}
+
+.modal-message {
+    font-size: 17px;
+    color: #4a5568;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.button-container {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.modal-button {
+    background: linear-gradient(135deg, #105a4a 0%, #1a8a6f 100%);
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 16px rgba(16, 90, 74, 0.3);
+}
+
+.modal-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(16, 90, 74, 0.4);
+}
+
+.modal-button:active {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 90, 74, 0.3);
+}
+
+.modal-button-link {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(108, 117, 125, 0.3);
+}
+
+.modal-button-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(108, 117, 125, 0.4);
+}
+
+/* Estilo para el botón de eliminar */
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(220, 53, 69, 0.4);
+}
+
+/* Estilo para el botón de eliminar dentro del modal */
+.modal-button.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    box-shadow: 0 6px 16px rgba(220, 53, 69, 0.3);
+}
+
+.modal-button.btn-danger:hover {
+    box-shadow: 0 10px 24px rgba(220, 53, 69, 0.4);
+}
+
+/* Estilos adicionales para los iconos del modal */
+.modal-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-icon svg {
+    filter: drop-shadow(0 4px 8px rgba(16, 90, 74, 0.3));
+}
+
+.error-icon svg {
+    filter: drop-shadow(0 4px 8px rgba(220, 53, 69, 0.3));
+}
+
+.error-title {
+    color: #dc3545 !important;
+}
+
+/* 🔧 Hacer que el formulario sea adaptable al zoom o pantallas pequeñas */
+.form-container {
+    flex-wrap: wrap;
+}
+
+.form-section {
+    flex: 1 1 350px;
+    min-width: 320px;
+}
+
+.form-group {
+    flex-wrap: wrap;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-container {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .form-section {
+        padding: 25px;
+    }
+    
+    .section-title {
+        font-size: 1.5em;
+    }
+    
+    .form-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .form-group label {
+        min-width: auto;
+        margin-bottom: 8px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+
+/* Mejora visual para campos requeridos */
+.form-group input[required]:not([readonly]),
+.form-group select[required] {
+    border-left: 4px solid #105a4a;
+}
+
+/* Indicador visual para campos con error */
+.form-group input.error,
+.form-group select.error {
+    border-color: #dc3545;
+    background-color: #fff5f5;
+}
+
+/* Animación suave para mostrar/ocultar grupos */
+.form-group[style*="display: none"] {
+    animation: fadeOut 0.3s ease;
+}
+
+.form-group[style*="display: block"] {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        max-height: 100px;
+    }
+    to {
+        opacity: 0;
+        max-height: 0;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

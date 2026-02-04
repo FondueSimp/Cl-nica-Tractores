@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/tractores_inline.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleHistorialMantenimientos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleTractoresSucursales.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styleInsidesShared.css') }}">
+{% endblock %}
+
+{% block content %}
+    {# Flash modals se renderizan globalmente en base.html #}
+    <div class="historial-container">
+        <div class="page-header">
+            <h1><i class="fas fa-users-cog"></i> Gestión de Usuarios</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('usuarios.nuevo_usuario') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Agregar Nuevo Usuario
+                </a>
+                <button class="btn btn-tertiary">
+                    <i class="fas fa-file-excel"></i> Exportar Excel
+                </button>
+            </div>
+        </div>
+
+        <div class="servicios-section">
+            <div class="servicios-header" style="display: flex; align-items: center; gap: 16px;">
+                <i class="fas fa-list"></i>
+                <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 12px; font-weight: 900; color: #105a4a; letter-spacing: 0.5px;">
+                    Listado de Usuarios
+                    <span style="background: #105a4a; color: #fff; padding: 6px 18px; border-radius: 16px; font-size: 1em; font-weight: 700; margin-left: 8px;">
+                        {{ usuarios.total }} registro{{ usuarios.total != 1 and 's' or '' }}
+                    </span>
+                </h3>
+            </div>
+            <div class="search-section" style="margin-bottom: 18px;">
+                <div class="search-wrapper">
+                    <div class="search-form-container">
+                        <form id="search-form" method="GET" action="{{ url_for('usuarios.lista_usuarios') }}">
+                            <div class="search-input-group">
+                                <input type="text" id="search-input" name="q" 
+                                        placeholder="Buscar por nombre, usuario o rol..."
+                                        value="{{ request.args.get('q', '') }}">
+                                <button type="submit" class="btn-search">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                                <a href="{{ url_for('usuarios.lista_usuarios') }}" class="btn-clear">
+                                    <i class="fas fa-times"></i> Limpiar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+            <div class="content-container">
+            <div class="table-container">
+                <table class="historial-table" id="usuarios-table" style="table-layout: auto;">
+                    <style>
+                        .historial-table td { white-space: nowrap; }
+                    </style>
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Nombre</th> 
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in usuarios.items %} 
+                        <tr>
+                            <td class="text-center">
+                                <div class="action-buttons" style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%;">
+                                    <a href="{{ url_for('usuarios.editar_usuario', user_id=user.id) }}" 
+                                       class="btn-edit-tractor" title="Editar Usuario"
+                                       style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0;">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <form method="POST" action="{{ url_for('usuarios.eliminar_usuario', user_id=user.id) }}" 
+                                          style="display: inline-block;" 
+                                          onsubmit="return confirm('¿Estás seguro de que quieres eliminar al usuario {{ user.nombre_usuario }}? Esta acción es irreversible.');">
+                                        <button type="submit" class="btn-edit-tractor" title="Eliminar Usuario"
+                                                style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; padding: 0; background:#dc3545; color:#fff;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>{{ user.nombre_persona | default('N/A') }}</td> 
+                            <td>{{ user.nombre_usuario }}</td>
+                            <td>{{ user.rol.nombre if user.rol else 'Sin Rol' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+        
+        {% if usuarios.has_prev %}
+        <a href="{{ url_for('usuarios.lista_usuarios', page=usuarios.prev_num, q=search_query) }}" class="btn btn-secondary"><i class="fas fa-chevron-left"></i> Anterior</a>
+        {% endif %}
+        
+        {% for page_num in usuarios.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+            {% if usuarios.page == page_num %}
+            <a class="btn btn-primary active" href="{{ url_for('usuarios.lista_usuarios', page=page_num, q=search_query) }}">{{ page_num }}</a>
+            {% else %}
+            <a class="btn btn-secondary" href="{{ url_for('usuarios.lista_usuarios', page=page_num, q=search_query) }}">{{ page_num }}</a>
+            {% endif %}
+        {% else %}
+            <span>...</span>
+        {% endif %}
+        {% endfor %}
+        
+        {% if usuarios.has_next %}
+        <a href="{{ url_for('usuarios.lista_usuarios', page=usuarios.next_num, q=search_query) }}" class="btn btn-secondary">Siguiente <i class="fas fa-chevron-right"></i></a>
+        {% endif %}
+    </div>
+
+        </div>
+    </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/scriptNiceDeleteUser.js') }}"></script>
+{% endblock %}

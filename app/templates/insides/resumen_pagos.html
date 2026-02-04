@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='CSS/resumen_pagos.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="tractor-dashboard">
+    <div class="header-section">
+        <h1 class="page-title">
+            <i class="fas fa-chart-line"></i> Resumen General de Pagos
+        </h1>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('deuda.lista_deudas') }}" class="btn btn-secondary">
+                <i class="fas fa-file-invoice-dollar"></i> Ver Deudas
+            </a>
+        </div>
+    </div>
+
+    <div class="search-and-filter-section">
+        <form id="search-form" method="GET" action="{{ url_for('pagos.resumen_pagos') }}">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" name="q" 
+                       placeholder="Buscar por serie, marca, banco, nº operación..." 
+                       value="{{ search_query if search_query else '' }}">
+            </div>
+        </form>
+
+        <div class="filter-controls">
+            <button type="submit" form="search-form" class="btn btn-secondary">Buscar</button>
+            <a href="{{ url_for('pagos.resumen_pagos') }}" class="btn btn-primary">Limpiar</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-container">
+            {% if pagos.items %}
+            <div class="table-container">
+                <table class="tractor-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Fecha Pago</th>
+                            <th>Maquinaria (Serie)</th>
+                            <th>Tipo Deuda</th>
+                            <th>Monto Pago</th>
+                            <th>Moneda</th>
+                            <th>Tipo Pago</th>
+                            <th>Banco</th>
+                            <th>Nº Operación</th>
+                            <th>Estado Deuda</th>
+                            <th>Fecha Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in pagos.items %}
+                        <tr data-id="{{ pago.id }}">
+                            <td class="text-center">
+                                <div style="white-space: nowrap; display: flex; gap: 5px; justify-content: center;">
+                                    {# BOTÓN: Ver Deuda #}
+                                    <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=pago.deuda.id, next=request.url) }}" 
+                                       class="btn btn-info" title="Ver Todos los Pagos de esta Deuda"> 
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    {# BOTÓN: Editar Pago #}
+                                    <a href="{{ url_for('pagos.editar_pago', pago_id=pago.id) }}" 
+                                       class="btn btn-primary" title="Editar Pago"> 
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    {# BOTÓN: Eliminar Pago (solo para administradores) #}
+                                    {% if current_user.has_role('Administrador') %}
+                                    <form action="{{ url_for('pagos.eliminar_pago', pago_id=pago.id) }}" 
+                                          method="POST" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('¿Estás seguro de que deseas eliminar este pago?');">
+                                        <button type="submit" class="btn btn-danger" title="Eliminar Pago">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ pago.fecha_pago.strftime('%d/%m/%Y') if pago.fecha_pago else 'N/A' }}</td>
+                            <td>
+                                <strong>{{ pago.deuda.tractor.serie }}</strong><br>
+                                <small style="color: #6c757d;">{{ pago.deuda.tractor.marca }} {{ pago.deuda.tractor.modelo }}</small>
+                            </td>
+                            <td>
+                                {{ pago.deuda.tipo }}
+                                {% if pago.deuda.numero %}
+                                    <br><small style="color: #6c757d;">Nº {{ pago.deuda.numero }}</small>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: bold; color: #28a745;">
+                                {{ pago.monto | format_number if pago.monto else '0.00' }}
+                            </td>
+                            <td>{{ pago.moneda }}</td>
+                            <td>
+                                {% set tipo_pago_norm = 'BANCOS' if pago.tipo_pago in ['BANCOS', 'Transferencia'] else ('YAPE' if pago.tipo_pago in ['YAPE', 'Yape'] else ('EFECTIVO' if pago.tipo_pago in ['EFECTIVO', 'Efectivo'] else ('CHEQUE' if pago.tipo_pago in ['CHEQUE', 'Cheque'] else pago.tipo_pago))) %}
+                                <span class="badge {% if tipo_pago_norm == 'EFECTIVO' %}badge-success{% elif tipo_pago_norm == 'BANCOS' %}badge-primary{% elif tipo_pago_norm == 'CHEQUE' %}badge-warning{% else %}badge-info{% endif %}">
+                                    {% if tipo_pago_norm == 'BANCOS' %}
+                                        <i class="fas fa-university"></i>
+                                    {% elif tipo_pago_norm == 'EFECTIVO' %}
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    {% elif tipo_pago_norm == 'CHEQUE' %}
+                                        <i class="fas fa-money-check"></i>
+                                    {% else %}
+                                        <i class="fas fa-credit-card"></i>
+                                    {% endif %}
+                                    {{ tipo_pago_norm }}
+                                </span>
+                            </td>
+                            <td>{{ pago.banco if pago.banco else 'N/A' }}</td>
+                            <td>{{ pago.nr_operacion if pago.nr_operacion else 'N/A' }}</td>
+                            <td>
+                                {% if pago.deuda.estado_deuda == 'Cancelado' %}
+                                    <span style="color: #28a745; font-weight: bold;">
+                                        <i class="fas fa-check-circle"></i> {{ pago.deuda.estado_deuda }}
+                                    </span>
+                                {% elif pago.deuda.estado_deuda == 'Refinanciado' %}
+                                    <span style="color: #17a2b8; font-weight: bold;">
+                                        <i class="fas fa-sync-alt"></i> {{ pago.deuda.estado_deuda }}
+                                    </span>
+                                {% else %}
+                                    <span style="color: #dc3545; font-weight: bold;">
+                                        <i class="fas fa-exclamation-circle"></i> {{ pago.deuda.estado_deuda }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ pago.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pago.fecha_creacion else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #e9ecef; font-weight: bold;">
+                            <td colspan="4" style="text-align: right;">TOTALES:</td>
+                            <td style="text-align: right; color: #28a745;">
+                                {% set total_pen = pagos.items | selectattr('moneda', 'equalto', 'PEN') | map(attribute='monto') | sum %}
+                                {% set total_usd = pagos.items | selectattr('moneda', 'equalto', 'USD') | map(attribute='monto') | sum %}
+                                PEN: {{ total_pen | format_number }}<br>
+                                USD: {{ total_usd | format_number }}
+                            </td>
+                            <td colspan="6">
+                                <div style="text-align: right;">
+                                    Total Pagos: {{ pagos.total }} registro(s)
+                                </div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {% if pagos.has_prev %}
+                    <a href="{{ url_for('pagos.resumen_pagos', page=pagos.prev_num, q=search_query) }}" class="btn btn-secondary">Anterior</a>
+                {% endif %}
+                
+                {% for page_num in pagos.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if pagos.page == page_num %}
+                            <a class="btn btn-primary active" href="{{ url_for('pagos.resumen_pagos', page=page_num, q=search_query) }}">{{ page_num }}</a>
+                        {% else %}
+                            <a class="btn btn-secondary" href="{{ url_for('pagos.resumen_pagos', page=page_num, q=search_query) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="btn btn-secondary disabled">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagos.has_next %}
+                    <a href="{{ url_for('pagos.resumen_pagos', page=pagos.next_num, q=search_query) }}" class="btn btn-secondary">Siguiente</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                <i class="fas fa-inbox" style="font-size: 48px; color: #6c757d; margin-bottom: 15px;"></i>
+                <h3 style="color: #6c757d;">No hay pagos registrados</h3>
+                <p style="color: #6c757d;">No se encontraron pagos que coincidan con los criterios de búsqueda.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,443 @@
+/* ================================================= */
+/* FORMULARIO MODERNO DE NUEVO PAGO                  */
+/* ================================================= */
+
+.payment-form-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header del formulario */
+.form-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #105a4a;
+}
+
+.form-header h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #105a4a;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.form-header i {
+    font-size: 1em;
+    color: #105a4a;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Card de información de deuda */
+.debt-info-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(16, 90, 74, 0.08);
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid #e8f5e9;
+    border-left: 5px solid #105a4a;
+    transition: box-shadow 0.3s ease;
+}
+
+.debt-info-card:hover {
+    box-shadow: 0 8px 30px rgba(16, 90, 74, 0.12);
+}
+
+.debt-info-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4em;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 25px 0;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e8f5e9;
+}
+
+.debt-info-card h3 i {
+    color: #105a4a;
+    font-size: 1.2em;
+}
+
+.debt-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background: #fafafa;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.info-item:hover {
+    background: #f0f7f5;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #105a4a;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #2c3e50;
+    font-weight: 500;
+    font-size: 1.05em;
+}
+
+.amount-highlight {
+    font-size: 1.2em;
+    color: #105a4a;
+    font-weight: 700;
+}
+
+/* Alertas */
+.alert {
+    padding: 16px 20px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    border-left: 5px solid;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert i {
+    font-size: 1.3em;
+}
+
+.alert-warning {
+    background-color: #fff9e6;
+    border-color: #f39c12;
+    color: #856404;
+}
+
+.alert-warning i {
+    color: #f39c12;
+}
+
+.alert-info {
+    background-color: #e3f2fd;
+    border-color: #105a4a;
+    color: #0d4a3c;
+}
+
+.alert-info i {
+    color: #105a4a;
+}
+
+/* Formulario */
+#payment-form {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(16, 90, 74, 0.08);
+    padding: 35px;
+    border: 1px solid #e8f5e9;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.95em;
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1em;
+    color: #2c3e50;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #105a4a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    animation: focusPulse 0.3s ease-out;
+}
+
+@keyframes focusPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 90, 74, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 0 4px rgba(16, 90, 74, 0.1);
+    }
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+.form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23105a4a' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 45px;
+    height: auto;
+    min-height: 48px;
+}
+
+/* Igualar altura de inputs con selects (p.ej. Monto de descuento vs Motivo) */
+.form-group input:not([type="checkbox"]) {
+    min-height: 53px;
+}
+
+/* Checkboxes: no deben heredar el estilo de inputs full-width */
+.form-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    border-radius: 4px;
+    background-color: #ffffff;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.form-group input[type="checkbox"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(16, 90, 74, 0.15);
+}
+
+.form-group small {
+    color: #6c757d;
+    font-size: 0.85em;
+    margin-top: 4px;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Conversión info */
+#conversion-info {
+    background: #e8f5e9;
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid #105a4a;
+}
+
+#conversion-info label {
+    color: #105a4a;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+#conversion-text {
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #105a4a;
+    text-align: center;
+}
+
+/* Grupo de botones */
+.button-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 35px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-family: inherit;
+}
+
+.btn i {
+    font-size: 1.1em;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #105a4a 0%, #0d4a3c 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0d4a3c 0%, #0a3a2f 100%);
+    box-shadow: 0 6px 20px rgba(16, 90, 74, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(16, 90, 74, 0.3);
+}
+
+.btn-secondary {
+    background-color: #ffffff;
+    color: #105a4a;
+    border: 2px solid #105a4a;
+}
+
+.btn-secondary:hover {
+    background-color: #105a4a;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(16, 90, 74, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* ================================================= */
+/* RESPONSIVE DESIGN                                 */
+/* ================================================= */
+
+@media (max-width: 768px) {
+    .payment-form-container {
+        padding: 0 15px;
+        margin: 20px auto;
+    }
+    
+    .form-header h1 {
+        font-size: 1.8em;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .debt-info-card,
+    #payment-form {
+        padding: 25px 20px;
+    }
+    
+    .debt-info-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-header h1 {
+        font-size: 1.5em;
+    }
+    
+    .debt-info-card h3 {
+        font-size: 1.2em;
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        font-size: 1em;
+    }
+}

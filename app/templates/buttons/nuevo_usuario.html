@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block head %}
+    {# 1. Enlace de Font Awesome 6 estable (soluciona el problema del cuadrado) #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHR44uWIX+LLMDJ40pUjR7/6wR08/K2hO5D+rU3+M04+3y9lA/x/e+z+E5f6z5w/Lq+9j+g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleNuevoUsuario.css') }}">
+    {# Estilos para el modal #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+{% endblock %}
+
+{% block content %}
+
+    {# Los mensajes flash se renderizan globalmente en base.html; no duplicar aquí. #}
+
+    <div class="user-form-container">
+        <div class="form-header">
+            <div class="header-content">
+                <i class="fas fa-user-plus header-icon"></i>
+                <h1 class="page-title">{{ title }}</h1>
+            </div>
+            <p class="page-subtitle">Complete los datos requeridos para {% if 'Editar' in title %}actualizar{% else %}registrar{% endif %} el usuario en el sistema</p>
+        </div>
+
+        {# La acción del formulario ya se establece correctamente en las rutas de Flask #}
+        <form method="POST" id="user-form" class="user-form-modern" autocomplete="off">
+            <div class="form-card">
+                <div class="card-header">
+                    <i class="fas fa-id-card"></i>
+                    <h2 class="card-title">Información del Usuario</h2>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="nombre_persona" class="field-label">
+                            <i class="fas fa-user"></i> Nombre Completo
+                        </label>
+                        <input type="text" id="nombre_persona" name="nombre_persona" 
+                               class="field-input" 
+                               value="{{ form_data.nombre_persona | default('') }}" 
+                               placeholder="Ej: Juan Pérez" 
+                               required autocomplete="off">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="nombre_usuario" class="field-label">
+                            <i class="fas fa-at"></i> Nombre de Usuario
+                        </label>
+                        <input type="text" id="nombre_usuario" name="nombre_usuario" 
+                               class="field-input" 
+                               value="{{ form_data.nombre_usuario | default('') }}" 
+                               placeholder="Ej: jperez" 
+                               required autocomplete="off">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="contraseña" class="field-label">
+                            <i class="fas fa-lock"></i> 
+                            {% if 'Editar' in title %} 
+                                Nueva Contraseña
+                            {% else %}
+                                Contraseña
+                            {% endif %}
+                        </label>
+                        <input type="password" id="contraseña" name="contraseña" 
+                               class="field-input" 
+                               placeholder="{% if 'Editar' in title %}Dejar vacío para mantener la actual{% else %}Mínimo 6 caracteres{% endif %}"
+                               {% if 'Nuevo' in title %} required {% endif %} 
+                               autocomplete="new-password">
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="rol_id_select" class="field-label">
+                            <i class="fas fa-user-tag"></i> Rol del Usuario
+                        </label>
+                        <select id="rol_id_select" name="rol_id" class="field-select" required> 
+                            <option value="">-- Seleccione un Rol --</option>
+                            {% for rol in roles %}
+                                <option value="{{ rol.id }}" {% if form_data.rol_id | string == rol.id | string %} selected {% endif %}>
+                                    {{ rol.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i> 
+                    {% if 'Editar' in title %} Actualizar Usuario {% else %} Guardar Usuario {% endif %}
+                </button>
+                <a href="{{ url_for('usuarios.lista_usuarios') }}" class="btn-cancel">
+                    <i class="fas fa-arrow-left"></i> Volver a Usuarios
+                </a>
+            </div>
+        </form>
+    </div>
+
+    {# Modal local eliminado para evitar duplicación de pop-ups. #}
+
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/scriptNuevoUsuario.js') }}"></script>
+{% endblock %}

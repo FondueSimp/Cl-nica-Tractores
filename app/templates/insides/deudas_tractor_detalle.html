@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleTractores.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+{% endblock %}
+
+{% block content %}
+{# --- MENSAJES FLASH --- #}
+{% set flashed_messages = get_flashed_messages(with_categories=true) %}
+{% if flashed_messages %}
+    {% for category, message in flashed_messages %}
+        {% if category == 'success' %}
+            <div id="success-modal" class="modal success-modal" data-success-message="{{ message }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Éxito!</h2>
+                    <p id="success-message" class="modal-message">{{ message }}</p> 
+                    <div class="button-container">
+                        <button id="accept-button-success" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div id="error-modal" class="modal error-modal" data-error-message="{{ message | safe }}">
+                <div class="modal-content">
+                    <span class="close-button">&times;</span>
+                    <h2 class="modal-title">¡Algo salió mal!</h2>
+                    <p id="error-message" class="modal-message">{{ message }}</p>
+                    <div class="button-container">
+                        <button id="accept-button-error" class="modal-button">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="tractor-dashboard">
+    <div class="header-and-search-section">
+        <div class="header-section">
+            <h1 class="page-title">
+                <i class="fas fa-file-invoice-dollar"></i> Deudas de la Maquinaria: {{ tractor.serie }}
+            </h1>
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ url_for('deuda.nueva_deuda', tractor_id=tractor.id, next=request.url) }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Agregar Deuda
+                </a>
+                <a href="{{ back_url }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del Tractor -->
+    <div class="info-card-deuda">
+        <div class="info-header">
+            <div class="info-title-section">
+                <i class="fas fa-tractor info-icon"></i>
+                <h3>Información de la Maquinaria</h3>
+            </div>
+        </div>
+
+        <div class="info-main-grid">
+            <!-- Columna 1: Datos Principales -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-info-circle"></i> Datos Principales
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Serie:</span>
+                    <span class="info-value">{{ tractor.serie }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Marca:</span>
+                    <span class="info-value">{{ tractor.marca }}</span>
+                </div>
+            </div>
+
+            <!-- Columna 2: Especificaciones -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-cogs"></i> Especificaciones
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Modelo:</span>
+                    <span class="info-value">{{ tractor.modelo }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Año:</span>
+                    <span class="info-value">{{ tractor.ano if tractor.ano else 'N/A' }}</span>
+                </div>
+            </div>
+
+            <!-- Columna 4: Propietario -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-user"></i> Propietario
+                </div>
+                {% if propietario %}
+                <div class="info-item">
+                    <span class="info-label">Nombre:</span>
+                    <span class="info-value">{{ propietario.nombre }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contacto:</span>
+                    <span class="info-value">{{ propietario.nombre_contacto }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">DNI/RUC:</span>
+                    <span class="info-value">{{ propietario.dni_ruc }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Celular:</span>
+                    <span class="info-value">{{ propietario.celular }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Dirección:</span>
+                    <span class="info-value">{{ propietario.direccion }}</span>
+                </div>
+                {% else %}
+                <div class="info-item">
+                    <span class="info-label">Propietario:</span>
+                    <span class="info-value">No registrado</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna 3: Resumen de Deudas -->
+            <div class="info-section">
+                <div class="info-section-title">
+                    <i class="fas fa-calculator"></i> Resumen de Deudas
+                </div>
+                <div class="info-item highlight-item">
+                    <span class="info-label">Total PEN:</span>
+                    <span class="info-value monto-total-highlight">
+                        {{ total_saldo_pen | format_number }} PEN
+                    </span>
+                </div>
+                <div class="info-item highlight-item">
+                    <span class="info-label">Total USD:</span>
+                    <span class="info-value monto-total-highlight">
+                        {{ total_saldo_usd | format_number }} USD
+                    </span>
+                </div>
+            </div>
+
+    
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-container">
+            {% if deudas.items %}
+            <div class="table-container">
+                <table class="tractor-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Acciones</th>
+                            <th>Número</th>
+                            <th>Tipo de Deuda</th>
+                            <th>Estado</th>
+                            <th>Monto Total</th>
+                            <th>Pagado</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Interés</th>
+                            <th>Moneda</th>
+                            <th>Fecha Creación</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Días para Vencer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deuda in deudas.items %}
+                        <tr data-id="{{ deuda.id }}"
+                            class="{% if deuda.estado_deuda == 'Cancelado' %}fila-cancelada{% elif deuda.fecha_vencimiento and deuda.fecha_vencimiento < now.date() and deuda.estado_deuda != 'Cancelado' %}fila-vencida{% endif %}">
+                            <td class="actions-column">
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, next=request.url) }}" 
+                                       class="btn-action btn-info" title="Ver Pagos"> 
+                                        <i class="fas fa-money-check-alt"></i>
+                                    </a>
+
+                                    {% if deuda.estado_deuda != 'Cancelado' and deuda.saldo_pendiente > 0 %}
+                                    <a href="{{ url_for('pagos.nuevo_pago', deuda_id=deuda.id, next=request.url) }}" 
+                                       class="btn-action btn-success" title="Registrar Pago"> 
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('deuda.editar_deuda', id=deuda.id, next=request.url) }}" 
+                                       class="btn-action btn-primary" title="Editar Deuda"> 
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <form action="{{ url_for('deuda.eliminar_deuda', id=deuda.id) }}" 
+                                          method="POST" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta deuda?');">
+                                        <button type="submit" class="btn-action btn-danger" title="Eliminar Deuda">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>{{ deuda.numero if deuda.numero else 'N/A' }}</td>
+                            <td>{{ deuda.tipo }}</td>
+                            <td>
+                                {% if deuda.estado_deuda == 'Cancelado' %}
+                                    <span class="estado-cancelado">
+                                        <i class="fas fa-check-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% elif deuda.estado_deuda == 'Refinanciado' %}
+                                    <span class="estado-refinanciado">
+                                        <i class="fas fa-sync-alt"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% else %}
+                                    <span class="estado-pendiente">
+                                        <i class="fas fa-exclamation-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="monto-total">
+                                {% if deuda.tipo == 'Letra' %}
+                                    {{ deuda.monto | format_number if deuda.monto else '0.00' }}
+                                {% else %}
+                                    {{ deuda.monto_total | format_number if deuda.monto_total else '0.00' }}
+                                {% endif %}
+                            </td>
+                            <td class="monto-pagado">
+                                {{ deuda.total_pagado | format_number if deuda.total_pagado else '0.00' }}
+                            </td>
+                            <td class="saldo-pendiente">
+                                {% if deuda.saldo_pendiente <= 0 %}
+                                    <span class="saldo-cero">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% else %}
+                                    <span class="saldo-deuda">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: bold;">
+                                {{ deuda.interes | format_number if deuda.interes else '0.00' }}
+                            </td>
+                            <td>{{ deuda.moneda }}</td>
+                            <td>{{ deuda.fecha_creacion.strftime('%Y-%m-%d %H:%M') if deuda.fecha_creacion else 'N/A' }}</td>
+                            <td>{{ deuda.fecha_vencimiento.strftime('%Y-%m-%d') if deuda.fecha_vencimiento else 'N/A' }}</td>
+                            <td>
+                                {% if deuda.fecha_vencimiento %}
+                                    {% set dias_diff = (deuda.fecha_vencimiento - now.date()).days %}
+                                    {% if deuda.estado_deuda == 'Cancelado' %}
+                                        <span style="color: #28a745;">Cancelado</span>
+                                    {% elif deuda.estado_deuda == 'Refinanciado' %}
+                                        <span style="color: #17a2b8;">Refinanciado</span>
+                                    {% elif dias_diff < 0 %}
+                                        <span style="color: #dc3545; font-weight: bold;">Vencido ({{ dias_diff * -1 }} días)</span>
+                                    {% elif dias_diff == 0 %}
+                                        <span style="color: #ffc107; font-weight: bold;">Vence hoy</span>
+                                    {% elif dias_diff <= 7 %}
+                                        <span style="color: #ff9800; font-weight: bold;">{{ dias_diff }} días</span>
+                                    {% else %}
+                                        <span style="color: #28a745;">{{ dias_diff }} días</span>
+                                    {% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="tfoot-totales">
+                            <td colspan="3">TOTAL PENDIENTE:</td>
+                            <td class="total-monto">
+                                PEN: {{ total_saldo_pen | format_number }}<br>
+                                USD: {{ total_saldo_usd | format_number }}
+                            </td>
+                            <td colspan="8"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {% if deudas.has_prev %}
+                    <a href="{{ url_for('credito.ver_deudas_tractor', tractor_id=tractor.id, page=deudas.prev_num) }}" class="btn btn-secondary">Anterior</a>
+                {% endif %}
+                
+                {% for page_num in deudas.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if deudas.page == page_num %}
+                            <a class="btn btn-primary active" href="{{ url_for('credito.ver_deudas_tractor', tractor_id=tractor.id, page=page_num) }}">{{ page_num }}</a>
+                        {% else %}
+                            <a class="btn btn-secondary" href="{{ url_for('credito.ver_deudas_tractor', tractor_id=tractor.id, page=page_num) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if deudas.has_next %}
+                    <a href="{{ url_for('credito.ver_deudas_tractor', tractor_id=tractor.id, page=deudas.next_num) }}" class="btn btn-secondary">Siguiente</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No hay deudas registradas para esta maquinaria</h3>
+                <p>Puedes agregar una nueva deuda usando el botón "Agregar Deuda" arriba.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* ================================================================== */
+/* ESTILOS ESPECÍFICOS PARA DEUDAS DEL TRACTOR */
+/* ================================================================== */
+
+/* Reutilizar estilos de pagos_deuda */
+.info-card-deuda {
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+    padding: 0;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 1px solid rgba(16, 90, 74, 0.1);
+}
+
+.info-header {
+    background: linear-gradient(135deg, var(--color-principal), #1a7a64);
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.info-title-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.info-icon {
+    font-size: 2rem;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 15px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.info-header h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.info-main-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    padding: 30px;
+    background: white;
+}
+
+.info-section {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.info-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--color-principal);
+}
+
+.info-section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-principal);
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--color-principal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-section-title i {
+    font-size: 1.3rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.2s ease;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item:hover {
+    background: rgba(16, 90, 74, 0.03);
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 6px;
+}
+
+.info-label {
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.info-value {
+    color: #212529;
+    font-weight: 500;
+    text-align: right;
+}
+
+.highlight-item {
+    background: rgba(16, 90, 74, 0.05);
+    padding: 15px 10px !important;
+    margin: 10px -10px;
+    border-radius: 8px;
+    border: 2px solid var(--color-principal);
+    border-bottom: 2px solid var(--color-principal) !important;
+}
+
+.monto-total-highlight {
+    font-size: 1.3rem;
+    color: var(--color-principal);
+    font-weight: 700;
+}
+
+/* Estados en la tabla */
+.estado-cancelado {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.estado-refinanciado {
+    color: #17a2b8;
+    font-weight: bold;
+}
+
+.estado-pendiente {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.monto-total {
+    text-align: right;
+    font-weight: bold;
+    color: #dc3545;
+}
+
+.monto-pagado {
+    text-align: right;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.saldo-pendiente {
+    text-align: right;
+    font-weight: bold;
+}
+
+.saldo-cero {
+    color: #28a745;
+}
+
+.saldo-deuda {
+    color: #dc3545;
+}
+
+/* Footer de totales */
+.tfoot-totales {
+    background: linear-gradient(135deg, #e9ecef, #dee2e6);
+    font-weight: bold;
+}
+
+.tfoot-totales td {
+    text-align: right;
+    padding: 15px 10px !important;
+}
+
+.total-monto {
+    text-align: right;
+    color: var(--color-principal);
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+/* Estado vacío */
+.empty-state {
+    text-align: center;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: #6c757d;
+    margin-bottom: 20px;
+    display: block;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: #6c757d;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    color: #6c757d;
+    margin-bottom: 25px;
+}
+
+/* Filas con colores según estado */
+.fila-cancelada {
+    background-color: rgba(212, 237, 218, 0.3) !important;
+}
+
+.fila-vencida {
+    background-color: rgba(248, 215, 218, 0.3) !important;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .info-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .info-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .info-title-section {
+        flex-direction: column;
+    }
+    
+    .header-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .header-section > div {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+{% endblock %}

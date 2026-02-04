@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleButtonInsides.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleTractores.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleModalPropietario.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleContratoDetalle.css') }}">
+{% endblock %}
+
+{% block content %}
+{# Mensajes flash manejados globalmente en base.html via _flash_modal.html #}
+
+<div class="tractor-dashboard">
+    <div class="header-and-search-section">
+        <div class="header-section">
+            <h1 class="page-title">
+                <i class="fas fa-file-contract"></i> Detalle del Contrato {{ contrato.codigo }}
+            </h1>
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ request.args.get('next') or url_for('contratos.lista_contratos') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                <a href="{{ url_for('credito.ver_deudas_contrato', contrato_id=contrato.id) }}" class="btn btn-deuda-contrato">
+                    <i class="fas fa-file-invoice-dollar"></i> Ver Deudas del Contrato
+                </a>
+                <a href="{{ url_for('deuda.nueva_deuda', contrato_id=contrato.id, next=request.url) }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Agregar Deuda
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del Contrato y Propietario -->
+    <div class="info-card-deuda">
+        <div class="info-header">
+            <div class="info-title-section">
+                <i class="fas fa-file-contract info-icon"></i>
+                <h3>Detalle del Contrato</h3>
+            </div>
+        </div>
+        <div class="info-main-grid">
+            <!-- Columna 1: Datos del Contrato -->
+            <div class="info-section">
+                <div class="info-section-title"><i class="fas fa-info-circle"></i> Datos del Contrato</div>
+                <div class="info-item"><span class="info-label">Código:</span> <span class="info-value">{{ contrato.codigo }}</span></div>
+                <div class="info-item"><span class="info-label">Moneda:</span> <span class="info-value">{{ contrato.moneda }}</span></div>
+                <div class="info-item"><span class="info-label">Asesor Comercial:</span> <span class="info-value">{{ contrato.asesor_comercial if contrato.asesor_comercial else 'N/A' }}</span></div>
+                <div class="info-item"><span class="info-label">Fecha:</span> <span class="info-value">{{ contrato.fecha_creacion.strftime('%d/%m/%Y') if contrato.fecha_creacion else '' }}</span></div>
+                <div class="info-item"><span class="info-label">Total Deuda:</span> <span class="info-value">{{ contrato.total_deuda }} {{ contrato.moneda }}</span></div>
+                <div class="info-item"><span class="info-label">Adelantado:</span> <span class="info-value">{{ contrato.adelantado }} {{ contrato.moneda }}</span></div>
+                <div class="info-item"><span class="info-label">Monto Final:</span> <span class="info-value">{{ contrato.monto_final }} {{ contrato.moneda }}</span></div>
+                <div class="info-item"><span class="info-label">Interés:</span> <span class="info-value">{{ contrato.interes }} {{ contrato.moneda }}</span></div>
+                <div class="info-item"><span class="info-label">Total a Pagar:</span> <span class="info-value">{{ contrato.monto_total_pagar }} {{ contrato.moneda }}</span></div>
+                <div class="info-item">
+                    <span class="info-label">Estado Pago Contrato:</span>
+                    <span class="info-value">
+                        {% if contrato.esta_completamente_pagado %}
+                            <span class="estado-cancelado"><i class="fas fa-check-circle"></i> Pagado</span>
+                        {% else %}
+                            {% if contrato.estado_pago == 'En Progreso' %}
+                                <span class="estado-refinanciado"><i class="fas fa-hourglass-half"></i> En Progreso</span>
+                            {% else %}
+                                <span class="estado-pendiente"><i class="fas fa-exclamation-circle"></i> Pendiente</span>
+                            {% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Saldo Contrato:</span>
+                    <span class="info-value">
+                        PEN: {{ contrato.total_saldo_pen | format_number }} | USD: {{ contrato.total_saldo_usd | format_number }}
+                    </span>
+                </div>
+            </div>
+            <!-- Columna 2: Tractores/Maquinarias -->
+            <div class="info-section">
+                <div class="info-section-title"><i class="fas fa-tractor"></i>Maquinarias</div>
+                {% for detalle in contrato.detalles %}
+                <div class="info-item">
+                    <span class="info-label">Serie:</span> <span class="info-value">{{ detalle.tractor.serie }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Marca:</span> <span class="info-value">{{ detalle.tractor.marca }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Modelo:</span> <span class="info-value">{{ detalle.tractor.modelo }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Año:</span> <span class="info-value">{{ detalle.tractor.ano }}</span>
+                </div>
+                <hr>
+                {% endfor %}
+            </div>
+            <!-- Columna 3: Propietario -->
+            <div class="info-section">
+                <div class="info-section-title"><i class="fas fa-user"></i> Propietario</div>
+                <div class="info-item"><span class="info-label">Nombre:</span> <span class="info-value">{{ contrato.propietario.nombre }}</span></div>
+                <div class="info-item"><span class="info-label">DNI/RUC:</span> <span class="info-value">{{ contrato.propietario.dni_ruc }}</span></div>
+                <div class="info-item"><span class="info-label">Contacto:</span> <span class="info-value">{{ contrato.propietario.contacto }}</span></div>
+                <div class="info-item"><span class="info-label">Celular:</span> <span class="info-value">{{ contrato.propietario.celular }}</span></div>
+                <div class="info-item"><span class="info-label">Dirección:</span> <span class="info-value">{{ contrato.propietario.direccion }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Deudas del Contrato -->
+    <div class="main-content">
+        <div class="content-container">
+            <div class="table-container" style="margin-bottom: 40px;">
+                <h4><i class="fas fa-file-invoice-dollar"></i> Deudas del Contrato</h4>
+                {% set deudas = contrato.deudas %}
+                {% if deudas %}
+                <table class="tractor-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Tipo Deuda</th>
+                            <th>Maquinaria</th>
+                            <th>Estado</th>
+                            <th>Monto Total</th>
+                            <th>Pagado</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Interés</th>
+                            <th>Moneda</th>
+                            <th>Fecha Creación</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deuda in deudas %}
+                        <tr>
+                            <td>{{ deuda.numero if deuda.numero else 'N/A' }}</td>
+                            <td>{{ deuda.tipo }}</td>
+                            <td>{{ deuda.tractor.serie if deuda.tractor else '—' }}</td>
+                            <td>
+                                {% if deuda.estado_deuda == 'Cancelado' %}
+                                    <span class="estado-cancelado">
+                                        <i class="fas fa-check-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% elif deuda.estado_deuda == 'Refinanciado' %}
+                                    <span class="estado-refinanciado">
+                                        <i class="fas fa-sync-alt"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% else %}
+                                    <span class="estado-pendiente">
+                                        <i class="fas fa-exclamation-circle"></i> {{ deuda.estado_deuda }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="monto-total">
+                                {% if deuda.tipo == 'Letra' %}
+                                    {{ deuda.monto | format_number if deuda.monto else '0.00' }}
+                                {% else %}
+                                    {{ deuda.monto_total | format_number if deuda.monto_total else '0.00' }}
+                                {% endif %}
+                            </td>
+                            <td class="monto-pagado">
+                                {{ deuda.total_pagado | format_number if deuda.total_pagado else '0.00' }}
+                            </td>
+                            <td class="saldo-pendiente">
+                                {% if deuda.saldo_pendiente <= 0 %}
+                                    <span class="saldo-cero">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% else %}
+                                    <span class="saldo-deuda">{{ deuda.saldo_pendiente | format_number if deuda.saldo_pendiente else '0.00' }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: bold;">
+                                {{ deuda.interes | format_number if deuda.interes else '0.00' }}
+                            </td>
+                            <td>{{ deuda.moneda }}</td>
+                            <td>{{ deuda.fecha_creacion.strftime('%Y-%m-%d %H:%M') if deuda.fecha_creacion else 'N/A' }}</td>
+                            <td>{{ deuda.fecha_vencimiento.strftime('%Y-%m-%d') if deuda.fecha_vencimiento else 'N/A' }}</td>
+                            <td>
+                                <a href="{{ url_for('pagos.ver_pagos_deuda', deuda_id=deuda.id, next=request.url) }}" class="btn btn-ver-pagos" title="Ver Pagos"><i class="fas fa-money-check-alt"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No hay deudas registradas para este contrato.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scriptNuevoTractor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scriptTractorTable.js') }}"></script>
+{% endblock %}
